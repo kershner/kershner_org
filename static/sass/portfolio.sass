@@ -328,14 +328,14 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
     animation-delay: 100ms
 
   .project-wrapper.project-revealing
-    animation: welcome-reveal 720ms $reveal-easing var(--project-reveal-delay, 0ms) both
+    animation: project-reveal 720ms $reveal-easing var(--project-reveal-delay, 0ms) both
 
     &:focus-within
       animation: none
 
   .project-wrapper.project-reveal-pending:not(:focus-within)
     opacity: 0
-    transform: translateY(8px)
+    transform: translateY(6px) scale(.98)
 
   @media (min-width: $med-breakpoint) and (max-width: ($large-breakpoint - 1px))
     .project-wrapper:nth-child(2n)
@@ -347,6 +347,11 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
 
     .project-wrapper:nth-child(3n)
       --project-reveal-delay: 200ms
+
+@keyframes project-reveal
+  from
+    opacity: 0
+    transform: translateY(6px) scale(.98)
 
 @keyframes welcome-reveal
   from
@@ -386,10 +391,11 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
 .project-wrapper
   $radius: 1.25rem
   $image-height: 21rem
+  $image-overlap: 3rem
   $divider-width: 3rem
 
   display: grid
-  grid-template-rows: ($image-height - $radius) 22rem 3.5rem
+  grid-template-rows: ($image-height - $image-overlap) 22rem 3.5rem
   position: relative
   z-index: 1
   min-width: 0
@@ -423,11 +429,13 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
       flex-shrink: 0
 
     .project-title
-      margin-bottom: .5em
-      font-size: 2rem
-      line-height: 1.15
+      margin-bottom: .45em
+      font-size: clamp(2.25rem, 3.4vw, 2.65rem)
+      line-height: 1.02
       font-weight: bold
-      letter-spacing: -0.04em
+      letter-spacing: -.055em
+      text-wrap: balance
+      text-shadow: none
 
     .project-blurb
       font-size: 1.125rem
@@ -533,7 +541,7 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
 
   .right-content
     grid-row: 1
-    width: calc(100% - 1.5rem)
+    width: calc(100% - .5rem)
     margin: 0 auto
 
     > a
@@ -668,7 +676,10 @@ body.portfolio
 
   #kershner-music-player
     color: $white
-    text-shadow: none
+    text-shadow: inherit
+
+    .songInfo
+      text-shadow: inherit
 
   .sticky-nav
     color: $white
