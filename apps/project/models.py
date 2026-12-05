@@ -40,7 +40,7 @@ class Project(models.Model):
     title = models.CharField(max_length=255)
     blurb = models.TextField()
     extra_notes = models.TextField(blank=True)
-    icon = models.ImageField(upload_to=rename_upload)
+    icon = models.ImageField(upload_to=rename_upload, blank=True)
     image_orientation = models.CharField(max_length=9, choices=IMAGE_ORIENTATION_CHOICES, default='Portrait')
     image_1 = models.ImageField(upload_to=rename_upload)
     image_2 = models.ImageField(upload_to=rename_upload, blank=True)
