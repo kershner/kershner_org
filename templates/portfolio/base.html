@@ -1,4 +1,5 @@
 {% load kershner_tags %}
+{% settings_value "DEBUG" as development_mode %}
 
 <!DOCTYPE html>
 <html lang="en-US" class="portfolio-root">
@@ -8,8 +9,12 @@
         <meta name="description" content="Personal website of Tyler Kershner, a full stack software engineer.">
 
         <link rel="preconnect" href="https://{% settings_value "CLOUDFRONT_DOMAIN" %}">
+        {% if development_mode %}
         <script src="{% settings_value "BASE_S3_URL" %}/vendor/js/randomColor.min.js"></script>
         <script src="{% settings_value "BASE_S3_URL" %}/js/portfolio.js" data-base-url="{% settings_value 'BASE_S3_URL' %}"></script>
+        {% else %}
+        <script src="{% settings_value "BASE_S3_URL" %}/js/portfolio.bundle.js" data-base-url="{% settings_value 'BASE_S3_URL' %}"></script>
+        {% endif %}
 
         {# Favicon #}
         <link rel="apple-touch-icon" sizes="180x180" href="{% settings_value "BASE_S3_URL" %}/img/favicon/apple-touch-icon.png">
@@ -81,8 +86,9 @@
         {% endblock %}
 
         {# JS #}
+        {% if development_mode %}
         <script defer type="text/javascript" src="{% settings_value "BASE_S3_URL" %}/js/util.js"></script>
-        
+        {% endif %}
         {% block javascripts %}
             {% block extra_javascripts %}{% endblock %}
         {% endblock %}

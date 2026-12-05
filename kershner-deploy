@@ -81,6 +81,10 @@ echo ''
 # npm run build
 
 if [ "$SKIP_COLLECTSTATIC" = false ]; then
+    echo '==========[ Building portfolio JavaScript bundle ]=========='
+    "$PYTHON" "$BASEDIR/utility/build_portfolio_bundle.py"
+    echo ''
+
     echo '==========[ Collecting static files ]=========='
     $PYTHON $BASEDIR/manage.py collectstatic $PROD_SETTINGS --noinput --ignore=node_modules
     echo ''
