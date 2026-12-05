@@ -476,8 +476,15 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
           flex-wrap: wrap
           align-content: flex-start
           height: 2.65rem
+          box-sizing: border-box
+          padding-bottom: .75rem
           overflow-y: auto
           overflow-x: hidden
+          scroll-padding-block: .25rem .75rem
+          mask-image: linear-gradient(to bottom, #000 calc(100% - .75rem), transparent)
+
+          &:focus-within
+            mask-image: none
 
           > *
             min-width: 0
@@ -528,6 +535,19 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
     grid-row: 1
     width: calc(100% - 1.5rem)
     margin: 0 auto
+
+    > a
+      display: block
+      position: relative
+
+      &::after
+        content: ""
+        position: absolute
+        inset: auto 0 0
+        height: 5rem
+        border-radius: 0 0 $radius $radius
+        background: linear-gradient(to bottom, transparent, var(--portfolio-surface))
+        pointer-events: none
 
     img
       display: block
