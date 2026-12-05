@@ -78,87 +78,167 @@ html.portfolio-root
   background-attachment: fixed
 
 .sticky-nav
-  position: relative
-  z-index: 3
-  width: 100%
+  position: sticky
+  z-index: 5
   top: 0
-  left: 0
-  height: 3rem
-  border-bottom-width: 4px
-  border-bottom-style: solid
-  border-bottom-color: var(--dynamic-color)
-  color: $light-black  
-  &.fixed
-    background-color: $white
-    position: fixed
+  width: 100%
+  margin: 0 auto .75rem
+  color: $white
+  isolation: isolate
+  border-bottom: 4px solid transparent
+
+  &.is-stuck::before
+    opacity: 1
+
+  &::before
+    content: ""
+    position: absolute
+    z-index: -1
+    inset: 0 0 -4px
+    border-bottom: 4px solid var(--dynamic-color)
+    background: var(--portfolio-surface)
+    background-image: var(--portfolio-surface-sheen)
+    opacity: 0
+    pointer-events: none
+
+    @media (prefers-reduced-motion: no-preference)
+      transition: opacity 220ms ease-out
 
   .sticky-nav-inner
     display: flex
     align-items: center
-    height: 100%
-    max-width: 73em
+    gap: .65rem
+    box-sizing: border-box
+    max-width: 75rem
     margin: 0 auto
+    padding: .35rem 1rem
 
     .sticky-nav-title
-      position: relative
-      padding-left: 0.5rem
-      font-size: 1.5rem
+      appearance: none
+      border: 0
+      background: none
+      color: inherit
+      font: inherit
+      display: inline-flex
+      align-items: baseline
+      font-size: clamp(1.25rem, 2.8vw, 1.75rem)
+      font-family: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif
+      font-style: normal
+      line-height: 1
+      font-weight: 900
+      white-space: nowrap
+      padding: .25rem
+      flex-shrink: 0
       cursor: pointer
+
+      .wordmark-name
+        position: relative
+        letter-spacing: -.075em
+
+        &::after
+          content: ""
+          position: absolute
+          left: .08em
+          bottom: -.16em
+          width: 45%
+          height: .1em
+          background: var(--dynamic-color)
+
+      .wordmark-domain
+        margin-left: .05em
+        font-size: .9em
+        letter-spacing: -.025em
+
+      .wordmark-dot
+        color: var(--dynamic-color)
 
     .sticky-nav-controls
       display: flex
       align-items: center
-      margin-left: 0.5rem
-      display: none
-      @media (min-width: $med-breakpoint)
-        display: flex
+      flex: 1
+      min-width: 0
+      max-width: 25rem
+      margin-left: auto
      
       .sticky-nav-control
         position: relative
+        width: 100%
+
+        .search-icon
+          position: absolute
+          top: 50%
+          left: .75rem
+          transform: translateY(-50%)
+          width: 1rem
+          height: 1rem
+          color: rgba(255, 255, 255, .65)
+          pointer-events: none
 
         input[type="text"]
           all: unset
-          border: 0.15rem solid rgba(0, 0, 0, 0)
-          padding: 0.2rem
-          padding-left: 1rem
-          border-radius: 1rem
-          background-color: lighten($grey, 8)
-          width: 85%
+          box-sizing: border-box
+          width: 100%
+          min-height: 2.375rem
+          border: 1px solid rgba(255, 255, 255, .12)
+          padding: .45rem 2.25rem
+          border-radius: 999px
+          background: var(--portfolio-surface-raised)
+          font-size: .95rem
+          text-overflow: ellipsis
+
+          &::placeholder
+            color: rgba(255, 255, 255, .5)
 
           &:focus
-            border-color: var(--dynamic-color)    
+            border-color: var(--dynamic-color)
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--dynamic-color) 24%, transparent)
 
         .clearFiltersBtn
           position: absolute
-          top: 0.15rem
-          right: 0.75rem
-          height: 1.5rem
-          width: 1.5rem
-          border-radius: 1.5rem
+          top: 50%
+          right: .25rem
+          transform: translateY(-50%)
+          height: 1.75rem
+          width: 1.75rem
+          border-radius: 50%
           cursor: pointer
           border: none
-          background-color: darken($grey, 8)
-          color: $lighter-black
+          background: var(--portfolio-surface)
+          color: inherit
+          font-size: 1.2rem
+
+          &:hover
+            background: color-mix(in srgb, var(--dynamic-color) 25%, var(--portfolio-surface))
 
         .suggestions
           position: absolute
-          top: 2rem
+          top: calc(100% + .5rem)
           z-index: 1
-          width: 97%
-          background-color: lighten($grey, 8)
-          padding: 0.75rem 0.2rem
-          border-radius: 1rem
-          height: 7rem
+          width: 100%
+          box-sizing: border-box
+          background: var(--portfolio-surface-raised)
+          border: 1px solid color-mix(in srgb, var(--dynamic-color) 30%, transparent)
+          box-shadow: 0 10px 25px rgba(12, 14, 22, .25)
+          padding: .4rem
+          border-radius: .85rem
+          max-height: 12rem
           overflow-y: auto
+          color-scheme: dark
+          scrollbar-width: thin
+          scrollbar-color: color-mix(in srgb, #fff 22%, var(--portfolio-surface-raised)) var(--portfolio-surface-raised)
 
           li
             list-style: none
             cursor: pointer
-            padding-left: 1rem
-            &:hover
-              background-color: $white
-              color: $black
-              text-shadow: none
+            padding: .55rem .75rem
+            border-radius: .6rem
+            font-size: .9rem
+            &:hover, &:focus-visible
+              background: color-mix(in srgb, var(--dynamic-color) 20%, var(--portfolio-surface-raised))
+
+            &:focus-visible
+              outline: 2px solid var(--dynamic-color)
+              outline-offset: -2px
 
 
 body
@@ -680,16 +760,3 @@ body.portfolio
 
     .songInfo
       text-shadow: inherit
-
-  .sticky-nav
-    color: $white
-    &.fixed
-      background-color: var(--portfolio-surface)
-      background-image: var(--portfolio-surface-sheen)
-
-    input[type="text"],
-    .suggestions
-      background-color: var(--portfolio-surface-raised) !important
-    .clearFiltersBtn
-      background-color: var(--portfolio-surface) !important
-      color: $lighter-black

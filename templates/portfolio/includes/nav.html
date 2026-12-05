@@ -1,13 +1,14 @@
-<div class="sticky-nav">
+<nav class="sticky-nav" aria-label="Project navigation">
     <div class="sticky-nav-inner">
-        <div class="sticky-nav-title color-wave accent-font" title="Home">
-            kershner.org
-        </div>
+        <button type="button" class="sticky-nav-title color-wave accent-font" title="Back to top">
+            <span class="wordmark-name">kershner</span><span class="wordmark-domain"><span class="wordmark-dot">.</span>org</span>
+        </button>
 
         <div class="sticky-nav-controls">
             <div class="sticky-nav-control sticky-search">
-                <input id="projectSearch" name="projectSearch" type="text" title="Filter projects" placeholder="Filter projects..."></input>
-                <button title="Clear filters" class="clearFiltersBtn hidden">X</button>
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                <input id="projectSearch" name="projectSearch" type="text" aria-label="Filter projects" title="Filter projects" placeholder="Filter projects…" autocomplete="off">
+                <button type="button" title="Clear filters" aria-label="Clear filters" class="clearFiltersBtn hidden">×</button>
                 <ul class="suggestions hidden">
                     {% for tag in tags %}
                         <li title="Filter by {{ tag }}" tabindex="0">{{tag}}</li>
@@ -17,4 +18,4 @@
 
         </div>
     </div>
-</div>
+</nav>

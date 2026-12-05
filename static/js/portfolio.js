@@ -136,8 +136,11 @@ portfolio.searchSuggestions = function() {
 
 portfolio.scrollEvents = function() {
     updateFooterOnScroll();
-
-    const originalOffset = portfolio.stickyNav.offsetTop + portfolio.stickyNav.offsetHeight;
+    const updateStickyNav = () => {
+        const nav = portfolio.stickyNav;
+        nav.classList.toggle('is-stuck', nav.getBoundingClientRect().top <= parseFloat(getComputedStyle(nav).top));
+    };
+    updateStickyNav();
 
     if (portfolio.initialLoad && window.scrollY > 0) {
         portfolio.filteredProjects = portfolio.projectsHtml;
@@ -146,16 +149,13 @@ portfolio.scrollEvents = function() {
     }
 
     window.addEventListener('scroll', () => {
-        const scrollPosition = window.scrollY;
-
         if (portfolio.initialLoad) {
             portfolio.initialLoad = false;
             portfolio.addProjectHtml();
         }
 
         updateFooterOnScroll();
-
-        portfolio.stickyNav.classList.toggle('fixed', scrollPosition >= originalOffset);
+        updateStickyNav();
     });
 };
 
