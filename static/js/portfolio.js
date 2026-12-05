@@ -62,27 +62,23 @@ portfolio.addProjectHtml = function() {
 
 portfolio.revealProjects = function() {
     portfolio.projectObserver?.disconnect();
-    if (!('IntersectionObserver' in window) ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    portfolio.projectObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(async ({target: project, isIntersecting}) => {
-            if (!isIntersecting) return;
-            observer.unobserve(project);
-
-            await Promise.allSettled([...project.querySelectorAll('img')]
-                .filter(image => image.getClientRects().length)
-                .map(image => image.decode()));
-            if (portfolio.projectObserver !== observer) return;
-            project.classList.remove('project-reveal-pending');
-            project.classList.add('project-revealing');
+    const animate = 'IntersectionObserver' in window &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    portfolio.projectObserver = animate ? new IntersectionObserver(async (entries, observer) => {
+        const entering = entries.filter(entry => entry.isIntersecting).map(entry => entry.target);
+        entering.forEach(project => observer.unobserve(project));
+        // Wait for the visible group's images so loading cannot scramble the CSS stagger.
+        await Promise.allSettled(entering.map(project => project.querySelector('img')?.decode()));
+        if (portfolio.projectObserver !== observer) return;
+        entering.forEach(project => {
+            project.classList.replace('project-reveal-pending', 'project-revealing');
         });
-    }, {rootMargin: '0px 0px -32px 0px'});
+    }, {rootMargin: '0px 0px -32px 0px'}) : null;
 
     portfolio.projectsWrapper.querySelectorAll('.project-wrapper').forEach(project => {
         project.classList.remove('project-revealing');
-        project.classList.add('project-reveal-pending');
-        portfolio.projectObserver.observe(project);
+        project.classList.toggle('project-reveal-pending', animate);
+        portfolio.projectObserver?.observe(project);
     });
 };
 

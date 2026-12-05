@@ -300,7 +300,7 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
   --intro-rise: 4px
 
 @media (prefers-reduced-motion: no-preference)
-  .welcome-letter, .welcome h2, .footer .footer-link-wrapper, .footer .footer-extras, .project-wrapper.project-revealing
+  .welcome-letter, .welcome h2, .footer .footer-link-wrapper, .footer .footer-extras
     animation: welcome-reveal 1200ms $reveal-easing 450ms both
 
   .welcome-letter
@@ -325,7 +325,7 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
     animation-delay: 100ms
 
   .project-wrapper.project-revealing
-    animation-delay: 0ms
+    animation: welcome-reveal 720ms $reveal-easing var(--project-reveal-delay, 0ms) both
 
     &:focus-within
       animation: none
@@ -333,6 +333,17 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
   .project-wrapper.project-reveal-pending:not(:focus-within)
     opacity: 0
     transform: translateY(8px)
+
+  @media (min-width: $med-breakpoint) and (max-width: ($large-breakpoint - 1px))
+    .project-wrapper:nth-child(2n)
+      --project-reveal-delay: 100ms
+
+  @media (min-width: $large-breakpoint)
+    .project-wrapper:nth-child(3n + 2)
+      --project-reveal-delay: 100ms
+
+    .project-wrapper:nth-child(3n)
+      --project-reveal-delay: 200ms
 
 @keyframes welcome-reveal
   from
