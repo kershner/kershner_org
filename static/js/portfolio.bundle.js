@@ -71,12 +71,10 @@ portfolio.revealProjects = function() {
     portfolio.projectObserver?.disconnect();
     const animate = 'IntersectionObserver' in window &&
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    portfolio.projectObserver = animate ? new IntersectionObserver(async (entries, observer) => {
+    portfolio.projectObserver = animate ? new IntersectionObserver((entries, observer) => {
+        if (portfolio.projectObserver !== observer) return;
         const entering = entries.filter(entry => entry.isIntersecting).map(entry => entry.target);
         entering.forEach(project => observer.unobserve(project));
-        // Wait for the visible group's images so loading cannot scramble the CSS stagger.
-        await Promise.allSettled(entering.map(project => project.querySelector('img')?.decode()));
-        if (portfolio.projectObserver !== observer) return;
         entering.forEach(project => {
             project.classList.replace('project-reveal-pending', 'project-revealing');
         });

@@ -414,7 +414,6 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
       animation: none
 
   .project-wrapper.project-reveal-pending:not(:focus-within)
-    opacity: 0
     transform: translateY(6px) scale(.98)
 
   @media (min-width: $med-breakpoint) and (max-width: ($large-breakpoint - 1px))
@@ -430,7 +429,6 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
 
 @keyframes project-reveal
   from
-    opacity: 0
     transform: translateY(6px) scale(.98)
 
 @keyframes welcome-reveal
