@@ -13,6 +13,9 @@ $lighter-black: lighten($black, 78%)
   --portfolio-font: "Helvetica Neue", Helvetica, Arial, sans-serif
   --dynamic-color-duration: 3s
   --dynamic-color: #{lighten($black, 40%)}
+  --portfolio-surface: color-mix(in srgb, var(--dynamic-color) 10%, #191c24)
+  --portfolio-surface-raised: color-mix(in srgb, var(--dynamic-color) 12%, #272c38)
+  --portfolio-surface-sheen: linear-gradient(145deg, rgba(255, 255, 255, .065), transparent 65%)
 
 .accent-font
   font-family: inherit
@@ -60,7 +63,7 @@ $lighter-black: lighten($black, 78%)
 
   body.portfolio &
     color: $white !important
-    background-color: $black !important
+    background-color: var(--portfolio-surface) !important
     &:hover
       background-color: var(--dynamic-color) !important
       
@@ -201,7 +204,7 @@ a
 
   .tip-text
     visibility: hidden
-    background-color: $light-black
+    background-color: var(--portfolio-surface-raised)
     border: 1px solid $white
     color: $white
     padding: 0.5rem
@@ -410,7 +413,8 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
     overflow-wrap: anywhere
     box-sizing: border-box
     padding: 1.25rem
-    background: $black
+    background: var(--portfolio-surface)
+    background-image: var(--portfolio-surface-sheen)
     border: 4px solid var(--dynamic-color)
     border-bottom: none
     border-radius: $radius $radius 0 0
@@ -483,13 +487,13 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
           .tech-tag
             @extend %tag-style
             color: $white
-            background-color: color-mix(in srgb, var(--dynamic-color) 15%, #{$black})
+            background-color: color-mix(in srgb, var(--dynamic-color) 15%, var(--portfolio-surface))
             border-radius: .65rem
             line-height: 1.4
             padding: .2rem .5rem
 
             &.dynamic-color
-              background: color-mix(in srgb, var(--dynamic-color) 35%, #{$black}) !important
+              background: color-mix(in srgb, var(--dynamic-color) 35%, var(--portfolio-surface)) !important
 
             svg
               float: right
@@ -649,11 +653,12 @@ body.portfolio
   .sticky-nav
     color: $white
     &.fixed
-      background-color: $black
+      background-color: var(--portfolio-surface)
+      background-image: var(--portfolio-surface-sheen)
 
     input[type="text"],
     .suggestions
-      background-color: $light-black !important
+      background-color: var(--portfolio-surface-raised) !important
     .clearFiltersBtn
-      background-color: lighten($black, 6) !important
+      background-color: var(--portfolio-surface) !important
       color: $lighter-black
