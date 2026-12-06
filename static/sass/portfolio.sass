@@ -371,8 +371,6 @@ a
 
 // Shared welcome, navigation, and project reveal.
 $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
-// A damped spring keeps momentum through each rebound instead of easing to a stop.
-$project-spring: linear(0, .2203, .6481, 1.0161, 1.2057, 1.2247, 1.1454, 1.0452, .9739, .9463, .9530, .9753, .9970, 1.0098, 1.0127, 1.0092, 1.0037, .9993, .9972, .9972, 1)
 
 .welcome
   // Main tuning controls; the stagger is the gap between letters.
@@ -410,29 +408,28 @@ $project-spring: linear(0, .2203, .6481, 1.0161, 1.2057, 1.2247, 1.1454, 1.0452,
     animation-delay: 100ms
 
   .project-wrapper.project-revealing
-    animation: project-reveal 420ms $project-spring var(--project-reveal-delay, 0ms) both, project-reveal-fade 140ms ease-out var(--project-reveal-delay, 0ms) both
+    animation: project-reveal 360ms $reveal-easing var(--project-reveal-delay, 0ms) both, project-reveal-fade 140ms ease-out var(--project-reveal-delay, 0ms) both
 
     &:focus-within
       animation: none
 
   .project-wrapper.project-reveal-pending:not(:focus-within)
     opacity: 0
-    transform: translateY(48px)
 
   @media (min-width: $med-breakpoint) and (max-width: ($large-breakpoint - 1px))
     .project-wrapper:nth-child(2n)
-      --project-reveal-delay: 90ms
+      --project-reveal-delay: 140ms
 
   @media (min-width: $large-breakpoint)
     .project-wrapper:nth-child(3n + 2)
-      --project-reveal-delay: 90ms
+      --project-reveal-delay: 140ms
 
     .project-wrapper:nth-child(3n)
-      --project-reveal-delay: 180ms
+      --project-reveal-delay: 280ms
 
 @keyframes project-reveal
   from
-    transform: translateY(48px)
+    transform: translateY(32px)
 
   to
     transform: translateY(0)
