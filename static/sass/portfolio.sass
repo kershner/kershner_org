@@ -407,39 +407,24 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
   .footer .footer-extras
     animation-delay: 100ms
 
-  .project-wrapper.project-revealing
-    animation: project-reveal 360ms $reveal-easing var(--project-reveal-delay, 0ms) both, project-reveal-fade 140ms ease-out var(--project-reveal-delay, 0ms) both
+  // Animate the contents so the observed card stays still at viewport edges.
+  .project-wrapper.project-revealing > *
+    animation: project-reveal 380ms $reveal-easing var(--project-reveal-delay, 0ms) both
 
-    &:focus-within
-      animation: none
+  .project-wrapper.project-revealing:focus-within > *
+    animation: none
 
-  .project-wrapper.project-reveal-pending:not(:focus-within)
+  .project-wrapper.project-reveal-pending:not(:focus-within) > *
     opacity: 0
-
-  @media (min-width: $med-breakpoint) and (max-width: ($large-breakpoint - 1px))
-    .project-wrapper:nth-child(2n)
-      --project-reveal-delay: 140ms
-
-  @media (min-width: $large-breakpoint)
-    .project-wrapper:nth-child(3n + 2)
-      --project-reveal-delay: 140ms
-
-    .project-wrapper:nth-child(3n)
-      --project-reveal-delay: 280ms
 
 @keyframes project-reveal
   from
-    transform: translateY(32px)
-
-  to
-    transform: translateY(0)
-
-@keyframes project-reveal-fade
-  from
     opacity: 0
+    transform: translateY(20px) scale(.985)
 
   to
     opacity: 1
+    transform: translateY(0) scale(1)
 
 @keyframes welcome-reveal
   from

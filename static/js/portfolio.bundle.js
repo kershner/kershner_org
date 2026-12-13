@@ -14,6 +14,8 @@ window.portfolio = {
     filteredProjects: [],
     colorChangeInterval: 10000,
     currentColor: '',
+    projectColors: new Map(),
+    elementColors: new Map(),
     colorAnimationFrame: undefined,
     debounceTimeout: undefined,
     currentFilterTerms: [],
@@ -48,12 +50,14 @@ portfolio.init = function() {
     portfolio.suggestionsDiv = document.querySelector('.suggestions');
     portfolio.clearFiltersBtn = document.querySelector('.clearFiltersBtn');
 
+    portfolio.initElementColors();
     portfolio.changeColors(false);
     portfolio.rotateColors();
 };
 
 portfolio.addProjectHtml = function() {
     portfolio.projectsWrapper.innerHTML = portfolio.filteredProjects.join('');
+    portfolio.applyProjectColors();
 
     const currentDomain = window.location.hostname.replace(/^www\./, '');
     portfolio.projectsWrapper.querySelectorAll('a[target="_blank"]').forEach(link => {
@@ -67,18 +71,63 @@ portfolio.addProjectHtml = function() {
     portfolio.revealProjects();
 };
 
+portfolio.projectKey = project => project.dataset.projectId || project.querySelector('.project-title').textContent;
+portfolio.randomAccent = () => randomColor({luminosity: 'light'});
+
+portfolio.setColor = (state, color) => {
+    state.color = color;
+    state.element.style.setProperty('--dynamic-color', color);
+};
+
+portfolio.applyProjectColors = function() {
+    for (const project of portfolio.projectWrappers) {
+        // Fall back to the title for project HTML still in the server's page cache.
+        const key = portfolio.projectKey(project);
+        if (!portfolio.projectColors.has(key)) {
+            portfolio.projectColors.set(key, {color: portfolio.randomAccent()});
+        }
+        const state = portfolio.projectColors.get(key);
+        state.element = project;
+        portfolio.setColor(state, state.color);
+    }
+};
+
+portfolio.initElementColors = function() {
+    const selectors = [
+        '.footer a',
+        '.sticky-nav-control',
+        '.clearFiltersBtn',
+        '.generic-btn',
+        '.expand-menu-btn',
+        '.big-call-to-action',
+    ];
+    document.querySelectorAll(selectors.join(', ')).forEach(element => {
+        // Project controls inherit their project's accent instead.
+        if (element.closest('.project-wrapper')) return;
+        if (!portfolio.elementColors.has(element)) {
+            portfolio.elementColors.set(element, {element, color: portfolio.randomAccent()});
+        }
+        const state = portfolio.elementColors.get(element);
+        portfolio.setColor(state, state.color);
+    });
+};
+
 portfolio.revealProjects = function() {
     portfolio.projectObserver?.disconnect();
     const animate = 'IntersectionObserver' in window &&
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     portfolio.projectObserver = animate ? new IntersectionObserver((entries, observer) => {
         if (portfolio.projectObserver !== observer) return;
+        entries.filter(entry => !entry.isIntersecting).forEach(({target}) => {
+            target.classList.remove('project-revealing');
+            target.classList.add('project-reveal-pending');
+        });
         const entering = entries.filter(entry => entry.isIntersecting).map(entry => entry.target);
-        entering.forEach(project => observer.unobserve(project));
-        entering.forEach(project => {
+        entering.forEach((project, index) => {
+            project.style.setProperty('--project-reveal-delay', `${Math.min(index, 2) * 60}ms`);
             project.classList.replace('project-reveal-pending', 'project-revealing');
         });
-    }, {rootMargin: '0px 0px -32px 0px'}) : null;
+    }) : null;
 
     portfolio.projectsWrapper.querySelectorAll('.project-wrapper').forEach(project => {
         project.classList.remove('project-revealing');
@@ -181,29 +230,38 @@ portfolio.changeColors = function(rotate = true) {
     const styles = getComputedStyle(root);
     const durationValue = styles.getPropertyValue('--dynamic-color-duration').trim();
     const duration = parseFloat(durationValue) * (durationValue.endsWith('ms') ? 1 : 1000);
-    const targetColor = portfolio.currentColor;
+    const background = {element: root, color: styles.getPropertyValue('--dynamic-color')};
+    const colors = [background, ...portfolio.projectColors.values(), ...portfolio.elementColors.values()]
+        .map(state => ({
+            state,
+            start: state.color,
+            target: state === background ? portfolio.currentColor
+                : rotate ? portfolio.randomAccent() : state.color,
+        }));
 
     if (!rotate || !duration || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        root.style.setProperty('--dynamic-color', targetColor);
+        colors.forEach(({state, target}) => portfolio.setColor(state, target));
         return;
     }
 
     const toChannels = hex => [1, 3, 5].map(offset =>
         parseInt(hex.trim().slice(offset, offset + 2), 16));
-    const start = toChannels(styles.getPropertyValue('--dynamic-color'));
-    const target = toChannels(targetColor);
+    colors.forEach(color => {
+        color.start = toChannels(color.start);
+        color.target = toChannels(color.target);
+    });
     const startedAt = performance.now();
 
-    // Updating the shared color directly avoids Chrome's inherited-color border glitch.
+    // Update accents directly to keep inherited text and borders in sync.
     const animate = (now) => {
         const progress = Math.max(0, Math.min((now - startedAt) / duration, 1));
         const eased = progress * progress * (3 - 2 * progress);
-        const color = '#' + start.map((channel, index) => {
-            return Math.round(channel + (target[index] - channel) * eased)
-                .toString(16).padStart(2, '0');
-        }).join('');
-
-        root.style.setProperty('--dynamic-color', color);
+        colors.forEach(({state, start, target}) => {
+            portfolio.setColor(state, '#' + start.map((channel, index) => {
+                return Math.round(channel + (target[index] - channel) * eased)
+                    .toString(16).padStart(2, '0');
+            }).join(''));
+        });
         if (progress < 1) {
             portfolio.colorAnimationFrame = requestAnimationFrame(animate);
         }
