@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GraphicsWall</title>
+    <style>html { background: #000; }</style>
+</head>
+<body>
+    <script src="https://djfdm802jwooz.cloudfront.net/misc/graphicsWall.min.js"></script>
+    <script>
+        const types = ['grass', 'water', 'orbs', 'fabric'];
+        GraphicsWall.init({ type: types[Math.floor(Math.random() * types.length)], enabled: true });
+    </script>
+</body>
+</html>

@@ -11,6 +11,7 @@ import apps.philomania.views as phil_views
 from .admin_views import clear_cache_view
 from apps.api.urls import api_patterns
 from django.urls import include, path
+from django.views.generic import TemplateView
 from . import views as kersh_views
 from apps.bacon.views import bacon
 from apps.gamewalkin.views import gamewalkin, channel_vod
@@ -26,6 +27,8 @@ urlpatterns = [
 
     # Music player
     path('music/', kersh_views.music, name='music'),
+
+    path('graphicsWall', TemplateView.as_view(template_name='misc/graphics_wall.html'), name='graphics-wall'),
 
     # Philomania
     path('phil/', phil_views.philomania),
