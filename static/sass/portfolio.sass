@@ -371,6 +371,11 @@ a
 
 // Shared welcome, navigation, and project reveal.
 $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
+$name-underline-delay: 0ms
+$name-underline-duration: 300ms
+$nav-underline-delay: $name-underline-delay + $name-underline-duration - 50ms
+$nav-underline-stagger: 55ms
+$nav-underline-duration: 240ms
 
 .welcome
   // Main tuning controls; the stagger is the gap between letters.
@@ -392,7 +397,15 @@ $reveal-easing: cubic-bezier(0.22, 1, 0.36, 1)
 
   .welcome h1 a:after
     transform-origin: left
-    animation: welcome-underline 1000ms $reveal-easing 650ms both
+    animation: welcome-underline $name-underline-duration $reveal-easing $name-underline-delay both
+
+  .footer.fixed .footer-link a:after
+    transform-origin: left
+    animation: welcome-underline $nav-underline-duration $reveal-easing both
+
+  @for $index from 1 through 3
+    .footer.fixed .footer-link-wrapper:nth-child(#{$index}) .footer-link a:after
+      animation-delay: $nav-underline-delay + ($index - 1) * $nav-underline-stagger
 
   .footer .footer-link-wrapper, .footer .footer-extras
     animation-duration: 360ms
