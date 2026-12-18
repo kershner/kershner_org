@@ -73,14 +73,25 @@ portfolio.setColor = (state, color) => {
 };
 
 portfolio.applyProjectColors = function() {
+    const waveHeights = [1.8, 1.65, 1.95];
+
     for (const project of portfolio.projectWrappers) {
         // Fall back to the title for project HTML still in the server's page cache.
         const key = portfolio.projectKey(project);
         if (!portfolio.projectColors.has(key)) {
-            portfolio.projectColors.set(key, {color: portfolio.randomAccent()});
+            const wave = portfolio.projectColors.size % 6;
+            const color = portfolio.randomAccent();
+            const variation = Math.random();
+            portfolio.projectColors.set(key, {
+                color,
+                wave,
+                waveHeight: `${(waveHeights[wave % 3] + variation * .14).toFixed(2)}rem`,
+            });
         }
         const state = portfolio.projectColors.get(key);
         state.element = project;
+        project.dataset.projectWave = state.wave;
+        project.style.setProperty('--project-wave-height', state.waveHeight);
         portfolio.setColor(state, state.color);
     }
 };

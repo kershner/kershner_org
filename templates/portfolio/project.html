@@ -47,9 +47,7 @@
     </div>
 
     {% if project.site_url %}
-    <a class="project-link" href="{{ project.site_url }}" target="_blank" title="View {{ project.title }}">
-        <span>View</span>
-    </a>
+    <a class="project-link" href="{{ project.site_url }}" target="_blank" title="View {{ project.title }}"></a>
     {% else %}
     <div class="project-link" aria-hidden="true"></div>
     {% endif %}

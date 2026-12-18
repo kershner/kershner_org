@@ -449,6 +449,19 @@ $nav-underline-duration: 240ms
     transform: scaleX(0)
 
 // Project
+@function project-wave-mask($view-box, $path, $mirror-width: 0)
+  $transform: ""
+  @if $mirror-width != 0
+    $transform: " transform='translate(#{$mirror-width} 0) scale(-1 1)'"
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='#{$view-box}' preserveAspectRatio='none'%3E%3Cpath d='#{$path}'#{$transform}/%3E%3C/svg%3E")
+
+$footer-curves: ".4 .96 .6", ".32 .96 .52", ".48 .96 .68"
+@for $index from 0 through 5
+  $curve: nth($footer-curves, $index % 3 + 1)
+  $path: "M0 -.14 A.16 1.1 0 0 0 .16 .96 C#{$curve} .43 .84 .43 A.16 1.1 0 0 0 1 -.67 V1 H0 Z"
+  .project-wrapper[data-project-wave="#{$index}"]
+    --project-wave-mask: #{project-wave-mask("0 -.75 1 1.75", $path, $index % 2)}
+
 .projects-wrapper
   min-height: 100vh
   max-width: 73em
@@ -476,17 +489,23 @@ $nav-underline-duration: 240ms
 
 .project-wrapper
   $radius: 1.25rem
+  $border-width: 4px
   $image-height: 21rem
   $image-overlap: 3rem
   $divider-width: 3rem
 
+  --project-frame-color: var(--dynamic-color)
+
   display: grid
-  grid-template-rows: ($image-height - $image-overlap) 22rem 3.5rem
+  grid-template-rows: ($image-height - $image-overlap) 24.25rem 3.5rem
   position: relative
   z-index: 1
   min-width: 0
   border-radius: $radius
   overflow: hidden
+
+  &:has(> a.project-link:hover)
+    --project-frame-color: color-mix(in srgb, var(--dynamic-color), #000 10%)
 
   .left-content, .project-info-section-tags
     scrollbar-width: none
@@ -504,10 +523,10 @@ $nav-underline-duration: 240ms
     overflow: auto
     overflow-wrap: anywhere
     box-sizing: border-box
-    padding: 1.25rem
+    padding: 1.25rem 1.25rem 3.5rem
     background: var(--portfolio-surface)
     background-image: var(--portfolio-surface-sheen)
-    border: 4px solid var(--dynamic-color)
+    border: $border-width solid var(--project-frame-color)
     border-bottom: none
     border-radius: $radius $radius 0 0
 
@@ -611,19 +630,27 @@ $nav-underline-duration: 240ms
 
   .project-link
     grid-row: 3
+    position: relative
+    z-index: 3
     display: flex
     align-items: center
     justify-content: flex-end
     padding: .75rem 1.25rem
-    background: var(--dynamic-color)
-    color: $white
+    background-color: var(--project-frame-color)
     // Add definition only along the tab's bottom edge.
     border-radius: 0 0 $radius $radius
     box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .16), inset 0 -5px 5px -3px rgba(0, 0, 0, .12)
-    font-weight: bold
-    font-size: 1.5rem
-    line-height: 1
-    @include hover-state
+
+    &::before
+      content: ""
+      position: absolute
+      // Align the wave's vertical tangents with the inside of the side borders.
+      inset: auto $border-width calc(100% - 1px)
+      // Match the taller SVG viewBox so only the ends extend upward.
+      height: calc(var(--project-wave-height) * 1.75)
+      background-color: inherit
+      mask: var(--project-wave-mask) center / 100% 100% no-repeat
+      pointer-events: none
 
   .right-content
     grid-row: 1
