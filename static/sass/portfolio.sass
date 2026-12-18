@@ -449,10 +449,10 @@ $nav-underline-duration: 240ms
     transform: scaleX(0)
 
 // Project
-@function project-wave-mask($view-box, $path, $mirror-width: 0)
+@function project-wave-mask($path, $view-box, $mirrored: false)
   $transform: ""
-  @if $mirror-width != 0
-    $transform: " transform='translate(#{$mirror-width} 0) scale(-1 1)'"
+  @if $mirrored
+    $transform: " transform='translate(1 0) scale(-1 1)'"
   @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='#{$view-box}' preserveAspectRatio='none'%3E%3Cpath d='#{$path}'#{$transform}/%3E%3C/svg%3E")
 
 $footer-curves: ".4 .96 .6", ".32 .96 .52", ".48 .96 .68"
@@ -460,7 +460,14 @@ $footer-curves: ".4 .96 .6", ".32 .96 .52", ".48 .96 .68"
   $curve: nth($footer-curves, $index % 3 + 1)
   $path: "M0 -.14 A.16 1.1 0 0 0 .16 .96 C#{$curve} .43 .84 .43 A.16 1.1 0 0 0 1 -.67 V1 H0 Z"
   .project-wrapper[data-project-wave="#{$index}"]
-    --project-wave-mask: #{project-wave-mask("0 -.75 1 1.75", $path, $index % 2)}
+    --project-wave-mask: #{project-wave-mask($path, "0 -.75 1 1.75", $index % 2 == 1)}
+    --project-wave-direction: #{1 - 2 * ($index % 2)}
+
+@keyframes project-wave-swell
+  from
+    transform: skewX(calc(-1 * var(--project-wave-sway))) scale(var(--project-wave-direction), .62)
+  to
+    transform: skewX(var(--project-wave-sway)) scale(var(--project-wave-direction), 1.12)
 
 .projects-wrapper
   min-height: 100vh
@@ -651,6 +658,26 @@ $footer-curves: ".4 .96 .6", ".32 .96 .52", ".48 .96 .68"
       background-color: inherit
       mask: var(--project-wave-mask) center / 100% 100% no-repeat
       pointer-events: none
+
+  @media (prefers-reduced-motion: no-preference)
+    &.project-revealing > .project-link
+      &::before, &::after
+        inset: auto $border-width calc(100% - var(--project-wave-height))
+        height: calc(var(--project-wave-height) * 3)
+
+      // Both masks meet at y=50, which is also the center layer's transform origin.
+      &::before
+        mask-image: project-wave-mask("M0 29 A16 21 0 0 0 16 50 H16.3 V100 H0 Z M83.7 50 H84 A16 39 0 0 0 100 11 V100 H83.7 Z", "0 0 100 100")
+        transform: scaleX(var(--project-wave-direction))
+
+      &::after
+        --project-wave-sway: calc((13deg + 7deg * var(--project-wave-variation)) * var(--project-wave-direction))
+        content: ""
+        position: absolute
+        background-color: inherit
+        mask: project-wave-mask("M15.8 50 C22 50 26 62 36 62 S54 16 65 16 S76 50 84.2 50 L100 100 H0 Z", "0 0 100 100") center / 100% 100% no-repeat
+        pointer-events: none
+        animation: project-wave-swell 8s cubic-bezier(.5, 0, .5, 1) calc(-16s * var(--project-wave-variation)) infinite alternate
 
   .right-content
     grid-row: 1

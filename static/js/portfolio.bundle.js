@@ -92,6 +92,7 @@ portfolio.applyProjectColors = function() {
             portfolio.projectColors.set(key, {
                 color,
                 wave,
+                variation,
                 waveHeight: `${(waveHeights[wave % 3] + variation * .14).toFixed(2)}rem`,
             });
         }
@@ -99,6 +100,7 @@ portfolio.applyProjectColors = function() {
         state.element = project;
         project.dataset.projectWave = state.wave;
         project.style.setProperty('--project-wave-height', state.waveHeight);
+        project.style.setProperty('--project-wave-variation', state.variation);
         portfolio.setColor(state, state.color);
     }
 };
