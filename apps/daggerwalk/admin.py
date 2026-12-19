@@ -1,5 +1,5 @@
 from apps.daggerwalk.models import DaggerwalkLog, Quest, Region, RegionMapPart, POI, ProvinceShape, ChatCommandLog, TwitchUserProfile, Monument, ProgressionEvent
-from kershner.mixins.admin_advanced_filter import AdminAdvancedFilterMixin
+from kershner.mixins.advanced_filter import AdvancedFilterMixin
 from apps.daggerwalk.tasks import post_to_bluesky, update_all_daggerwalk_caches
 from apps.daggerwalk.progression import GUILDS, MONUMENT_TYPES, monument_token_balance, progression_event_description
 from apps.daggerwalk.cache_keys import PROGRESSION_CACHE_KEYS
@@ -275,7 +275,7 @@ class ChatCommandLogInline(ReadOnlyInline):
 
 
 @admin.register(DaggerwalkLog)
-class DaggerwalkLogAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class DaggerwalkLogAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     change_list_template = "admin/daggerwalk/daggerwalklog_changelist.html"
     inlines = [ChatCommandLogInline]
     list_display = ('created_at', 'view_on_map_link', 'coordinates', 'region', 'location', 'formatted_date', 'weather',)
@@ -411,7 +411,7 @@ class ProvinceShapeInline(ReadOnlyInline):
 
 
 @admin.register(Region)
-class RegionAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class RegionAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     list_display = ('name', 'province', 'climate')
     list_filter = ('province', 'climate', 'multi_part')
     search_fields = ('name',)
@@ -434,7 +434,7 @@ class RegionAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
 
 
 @admin.register(RegionMapPart)
-class RegionMapPartAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class RegionMapPartAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     list_display = ('region', 'fmap_image', 'offset_x', 'offset_y')
     search_fields = ('region__name', 'fmap_image')
     list_filter = ('region',)
@@ -447,7 +447,7 @@ class RegionMapPartAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
 
 
 @admin.register(POI)
-class POIAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class POIAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     list_display = ('name', 'region', 'type', 'discovered', 'map_coordinates', 'view_on_map_link')
     list_filter = ('region', 'type', 'discovered')
     search_fields = ('name', 'region__name', 'type')
@@ -475,7 +475,7 @@ class POIAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
 
 
 @admin.register(ProvinceShape)
-class ProvinceShapeAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class ProvinceShapeAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     list_display = ('region', 'num_coordinates', 'view_shape_data')
     search_fields = ('region__name',)
 
@@ -496,7 +496,7 @@ class ProvinceShapeAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
 
 
 @admin.register(ChatCommandLog)
-class ChatCommandLogAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class ChatCommandLogAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     list_display = ('timestamp', 'user', 'profile', 'command', 'args_short', 'created_at')
     list_filter = ('profile', 'user', 'command', 'created_at')
     search_fields = (
@@ -534,7 +534,7 @@ class QuestAdminForm(forms.ModelForm):
 
 
 @admin.register(Quest)
-class QuestAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class QuestAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     form = QuestAdminForm
     list_display = ('quest_name', 'slot', 'status', 'quest_giver_img_thumb', 'description', 'xp', 'view_on_map_link', 'started_at', 'created_at')
     list_filter = ('status', 'poi__region', 'created_at')
@@ -591,7 +591,7 @@ class QuestAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
     view_on_map_link.short_description = 'View on map'
 
 @admin.register(TwitchUserProfile)
-class TwitchUserProfileAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class TwitchUserProfileAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     list_display = ('twitch_username', 'created_at')
     list_filter = ('created_at',)
     search_fields = ('twitch_username',)

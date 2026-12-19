@@ -1,0 +1,74 @@
+<div id="af-modal" class="af-backdrop">
+  <div class="af-box" role="dialog" aria-modal="true" aria-labelledby="af-title">
+    {# Modal heading #}
+    <h2 id="af-title">Advanced Filter</h2>
+
+    <div class="af-container">
+      {# Field search #}
+      <div>
+        <input
+          type="search"
+          placeholder="Filter fields"
+          class="vTextField af-search"
+          data-af-search
+        >
+        {# Field options list #}
+        <div class="af-list" data-af-list></div>
+      </div>
+
+      <div>
+        {# Selected fields text #}
+        <p class="af-indicator" data-af-indicator hidden></p>
+
+        {# List of selected fields #}
+        <div class="af-selected" data-af-selected>
+          {# Field row header #}
+          <div class="af-header">
+            <strong class="af-label">Field name</strong>
+            <strong class="af-lookup">
+              Lookup <a href="https://docs.djangoproject.com/en/stable/ref/models/querysets/#field-lookups" target="_blank" rel="noopener" title="View Django lookup docs">ⓘ</a>
+            </strong>
+            <strong class="af-widget">Field value</strong>
+          </div>
+        </div>
+
+        {# Selected fields dynamically added/removed here #}
+
+        <p class="af-help" data-af-help>Select one or more fields to build an advanced filter.</p>
+        <p class="af-error errornote hidden" data-af-error></p>
+      </div>
+    </div>
+
+    {# Modal actions #}
+    <div class="af-actions">
+      <button type="button" class="button af-remove" title="Discard filter" data-af-cancel>Cancel</button>
+      <button type="button" class="button default" title="Apply selected filter" data-af-submit>Submit</button>
+    </div>
+  </div>
+
+  {# Selected field row template, it's cloned by the JS #}
+  <template data-af-row-template>
+    <div class="af-row">
+      {# Label + field type #}
+      <div class="af-label">
+        <strong data-af-label></strong>
+        <div class="help" data-af-type></div>
+      </div>
+
+      {# Lookup input #}
+      <select class="af-lookup" data-af-lookup></select>
+
+      {# Field input widget #}
+      <div class="af-widget">
+        <div data-af-regular-widget></div>
+        <select data-af-empty-value hidden>
+          <option value="True">True</option>
+          <option value="False">False</option>
+        </select>
+      </div>
+
+      {# Remove row button #}
+      <button type="button" class="button af-remove" data-af-remove title="Remove">×</button>
+    </div>
+  </template>
+</div>

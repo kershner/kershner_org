@@ -1,4 +1,4 @@
-from kershner.mixins.admin_advanced_filter import AdminAdvancedFilterMixin
+from kershner.mixins.advanced_filter import AdvancedFilterMixin
 from apps.ai_quiz.models import AiQuiz, AiQuizQuestion, AiQuizAnswer
 from django.utils.safestring import mark_safe
 from django.contrib import admin
@@ -46,7 +46,7 @@ class AiQuizAnswerInline(admin.TabularInline):
     readonly_fields = ('answer_text', 'source_link')
 
 
-class GenericQuizAdminMixin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class GenericQuizAdminMixin(AdvancedFilterMixin, admin.ModelAdmin):
     def has_change_permission(self, request, obj=None):
         return False
 

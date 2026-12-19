@@ -1,4 +1,4 @@
-from kershner.mixins.admin_advanced_filter import AdminAdvancedFilterMixin
+from kershner.mixins.advanced_filter import AdvancedFilterMixin
 from django.contrib.admin import SimpleListFilter
 from django.utils.html import format_html
 from apps.whoosh.models import Whoosh
@@ -27,7 +27,7 @@ class DoppelgangerFilter(SimpleListFilter):
 
 
 @admin.register(Whoosh)
-class WhooshAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class WhooshAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     change_form_template = 'admin/whoosh/change_form.html'
     save_on_top = True
     list_display = ['id', 'created', 'thumbnail_preview', 'credit_text', 'processed']

@@ -1,4 +1,4 @@
-from kershner.mixins.admin_advanced_filter import AdminAdvancedFilterMixin
+from kershner.mixins.advanced_filter import AdvancedFilterMixin
 from django.contrib import admin
 from django.db import models
 from utility import util
@@ -55,7 +55,7 @@ class Song(models.Model):
 
 # Admin config for this model
 @admin.register(Song)
-class SongAdmin(AdminAdvancedFilterMixin, admin.ModelAdmin):
+class SongAdmin(AdvancedFilterMixin, admin.ModelAdmin):
     list_display = ('title', 'id', 'created_at', 'position', 'duration')
     list_display_links = ('title', 'id', 'created_at', 'position', 'duration')
     list_filter = ('type', 'created_at', 'year')
