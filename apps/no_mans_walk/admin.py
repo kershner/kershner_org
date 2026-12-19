@@ -1,12 +1,11 @@
 from django.contrib import admin
 from django.db.models import Max
-from kershner.mixins.advanced_filter import AdvancedFilterMixin
 
 from .models import Planet, PlanetVisit
 
 
 @admin.register(Planet)
-class PlanetAdmin(AdvancedFilterMixin, admin.ModelAdmin):
+class PlanetAdmin(admin.ModelAdmin):
     list_display = ['latest_visit_timestamp', 'name', 'galaxy_name', 'galaxy_index', 'planet_hex', 'biome', 'has_rings']
     search_fields = ['name', 'planet_hex', 'galaxy_name']
     list_filter = ['galaxy_index', 'biome', 'has_rings']
@@ -30,7 +29,7 @@ class PlanetAdmin(AdvancedFilterMixin, admin.ModelAdmin):
 
 
 @admin.register(PlanetVisit)
-class PlanetVisitAdmin(AdvancedFilterMixin, admin.ModelAdmin):
+class PlanetVisitAdmin(admin.ModelAdmin):
     list_display = ['planet', 'timestamp']
     search_fields = ['planet__name', 'planet__planet_hex', 'planet__galaxy_name']
     list_filter = ['timestamp']

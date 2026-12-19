@@ -34,7 +34,7 @@ INSTALLED_APPS = [
     'storages',
     'django_filters',
     'rest_framework',
-    'django.contrib.admin',
+    'kershner.admin_apps.KershnerAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',

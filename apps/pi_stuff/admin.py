@@ -1,4 +1,3 @@
-from kershner.mixins.advanced_filter import AdvancedFilterMixin
 from .models import Category, Playlist, VideoPlay
 from django.utils.html import format_html
 from django.contrib import admin
@@ -15,7 +14,7 @@ class PlaylistInline(admin.TabularInline):
 
 
 @admin.register(Category)
-class CategoryAdmin(AdvancedFilterMixin, admin.ModelAdmin):
+class CategoryAdmin(admin.ModelAdmin):
     list_display = ['name']
     ordering = ['name']
     search_fields = ['name']
@@ -23,7 +22,7 @@ class CategoryAdmin(AdvancedFilterMixin, admin.ModelAdmin):
 
 
 @admin.register(Playlist)
-class PlaylistAdmin(AdvancedFilterMixin, admin.ModelAdmin):
+class PlaylistAdmin(admin.ModelAdmin):
     list_display = ['name', 'category', 'youtube_playlist_id']
     list_filter = ['category']
     search_fields = ['name', 'youtube_playlist_id']

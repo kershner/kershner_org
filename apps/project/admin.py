@@ -1,4 +1,3 @@
-from kershner.mixins.advanced_filter import AdvancedFilterMixin
 from apps.project.models import Project, ProjectTechnology, ProjectTag
 from django.template.loader import render_to_string
 from django.contrib import admin
@@ -22,12 +21,12 @@ class ProjectTechnologyInline(admin.TabularInline):
 
 
 @admin.register(ProjectTag)
-class ProjectTagAdmin(AdvancedFilterMixin, admin.ModelAdmin):
+class ProjectTagAdmin(admin.ModelAdmin):
      search_fields = ['name']
 
 
 @admin.register(Project)
-class ProjectAdmin(AdvancedFilterMixin, admin.ModelAdmin):
+class ProjectAdmin(admin.ModelAdmin):
     list_display = ('title', 'id', 'created_at', 'position', 'change_position')
     list_filter = ('created_at',)
     search_fields = ['name', 'id']
