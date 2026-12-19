@@ -1,0 +1,116 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} · View Transition Playground</title>
+    <link rel="icon" href="{% static 'img/favicon/favicon.ico' %}">
+    <link id="playground-styles" rel="stylesheet" href="{% url 'view_transitions:stylesheet' %}">
+    <script defer blocking="render" src="{% static 'view-transitions/controls.js' %}"></script>
+</head>
+<body>
+    <header>
+        <a class="wordmark" href="{% url 'view_transitions:catalog' %}">View Transition <span>Playground</span></a>
+        <nav aria-label="Store">
+            <a href="{% url 'view_transitions:catalog' %}"{% if layout != 'editorial' %} aria-current="location"{% endif %}>Shop</a>
+            <a href="{% url 'view_transitions:journal' 0 %}"{% if section == 'journal' %} aria-current="location"{% endif %}>Journal</a>
+            <a href="{% url 'view_transitions:info' 'about' %}"{% if section == 'about' %} aria-current="page"{% endif %}>About</a>
+            <a href="{% url 'view_transitions:info' 'contact' %}"{% if section == 'contact' %} aria-current="page"{% endif %}>Contact</a>
+        </nav>
+        <button id="theme-toggle" type="button" aria-pressed="false" hidden>Dark mode</button>
+    </header>
+
+    <main>
+        {% if layout == 'catalog' %}
+            <section class="catalog-intro">
+                <h1>{{ title }}</h1>
+                <p>Each shop link loads a new page rendered by Django. Native CSS View Transitions animate the change in the browser. Open a sample product to see it happen.</p>
+            </section>
+        {% elif layout == 'product' %}
+            <a href="{% url 'view_transitions:collection' collection %}">← Back to the collection</a>
+            <div class="product-detail">
+                {% include 'view_transitions/product_placeholder.html' with product=item only %}
+                <section>
+                    <h1>{{ title }}</h1>
+                    <p>{{ item.category }} · ${{ item.price }}</p>
+                    <p>{{ item.description }}</p>
+                    <a href="{% url 'view_transitions:journal' item.number %}">Read the article</a>
+                </section>
+            </div>
+            <section class="product-notes" aria-labelledby="product-notes-title">
+                <h2 id="product-notes-title">Product details</h2>
+                <dl>
+                    <dt>Category</dt><dd>{{ item.category }}</dd>
+                    <dt>Material</dt><dd>{{ item.material }}</dd>
+                    <dt>Package contents</dt><dd>One item</dd>
+                </dl>
+                <h3>Sample delivery and returns</h3>
+                <p>Standard delivery is shown as 3–5 business days. The sample returns window is 30 days from delivery.</p>
+            </section>
+        {% else %}
+            <article class="editorial">
+                <h1>{{ title }}</h1>
+                <p>{{ intro }}</p>
+                <a class="editorial-product" href="{% url 'view_transitions:product' item.number %}" aria-label="View {{ item.name }}">
+                    {% include 'view_transitions/product_placeholder.html' with product=item only %}
+                </a>
+                {% for heading, paragraph in paragraphs %}
+                    <h2>{{ heading }}</h2>
+                    <p>{{ paragraph }}</p>
+                {% endfor %}
+                <p><a href="{% url 'view_transitions:journal' next_journal %}">Next article →</a></p>
+            </article>
+        {% endif %}
+
+        <section aria-labelledby="collection-title">
+            <h2 id="collection-title">{% if layout == 'catalog' %}Shop the collection{% else %}More from the shop{% endif %}</h2>
+            {% include 'view_transitions/product_grid.html' with products=products only %}
+            {% if layout != 'catalog' %}
+                <p><a href="{% url 'view_transitions:catalog' %}">View the collection →</a></p>
+            {% endif %}
+        </section>
+
+        {% if featured %}
+            <section aria-labelledby="featured-title">
+                <h2 id="featured-title">Featured product</h2>
+                <a class="featured-product" href="{% url 'view_transitions:product' featured.number %}">
+                    {% include 'view_transitions/product_placeholder.html' with product=featured only %}
+                    <div>
+                        <h3>{{ featured.name }}</h3>
+                        <p>{{ featured.description }}</p>
+                        <small>{{ featured.category }} · ${{ featured.price }}</small>
+                    </div>
+                </a>
+            </section>
+            <section aria-labelledby="more-collections-title">
+                <h2 id="more-collections-title">More collections</h2>
+                <ul class="catalog-grid collection-links">
+                    {% for number in more_collections %}
+                        <li>
+                            <a href="{% url 'view_transitions:collection' number %}">Collection {{ number|add:1|stringformat:'02d' }} <span aria-hidden="true">→</span></a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if preview_products %}
+            <section aria-labelledby="preview-products-title">
+                <h2 id="preview-products-title">More sample products</h2>
+                <p>Preview more homeware, lighting, and textiles from the demo catalog.</p>
+                {% include 'view_transitions/product_grid.html' with products=preview_products only %}
+                {% if not more_collections %}
+                    <p><a href="{% url 'view_transitions:collection' next_collection %}">Next collection →</a></p>
+                {% endif %}
+            </section>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <a href="{% url 'home' %}">kershner<span>.org</span><span class="footer-arrow" aria-hidden="true">↗</span></a>
+    </footer>
+
+    {% include 'view_transitions/settings.html' only %}
+</body>
+</html>

@@ -1,0 +1,109 @@
+<details class="playground" open hidden>
+    <summary>Settings</summary>
+    <div class="settings-heading">
+        <h2 class="settings-title">View transitions</h2>
+        <a class="docs-link" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/View_transitions" target="_blank" rel="noopener" aria-label="CSS View Transitions on MDN (opens in a new tab)">MDN</a>
+    </div>
+    <p class="settings-intro">The browser captures the outgoing and incoming pages, then animates between them. Pick an effect and follow a shop link to try it.</p>
+    <form autocomplete="off">
+        <fieldset>
+            <legend>Transition</legend>
+            <label>Effect <select name="effect">
+                <optgroup label="Browser options">
+                    <option value="crossfade">Crossfade (native)</option>
+                    <option value="none">None (skip transition)</option>
+                </optgroup>
+                <optgroup label="Custom – Movement" data-custom>
+                    <option value="slide" data-from="var(--enter)" data-to="var(--exit)" data-direction>Slide</option>
+                    <option value="cover" data-from="var(--enter)" data-direction>Cover</option>
+                    <option value="uncover" data-to="var(--exit)" data-front="old" data-direction>Uncover</option>
+                    <option value="parallax" data-from="var(--enter)" data-to="var(--exit)" data-travel-out="30" data-direction>Parallax</option>
+                    <option value="drift" data-from="var(--enter)" data-to="var(--exit)" data-travel-in="12" data-travel-out="12" data-fade data-direction>Drift</option>
+                    <option value="slide-fade" data-from="var(--enter)" data-to="var(--exit)" data-fade data-direction>Slide and fade</option>
+                    <option value="slide-zoom" data-from="var(--enter) scale(.88)" data-to="var(--exit) scale(.88)" data-travel-in="55" data-travel-out="55" data-fade data-direction>Slide and zoom</option>
+                    <option value="slide-tilt" data-from="var(--enter) rotate(-12deg)" data-to="var(--exit) rotate(12deg)" data-fade data-direction>Slide and tilt</option>
+                    <option value="slide-blur" data-from="var(--enter)" data-to="var(--exit)" data-from-filter="blur(16px)" data-to-filter="blur(16px)" data-fade data-direction>Slide and blur</option>
+                    <option value="skew-slide" data-from="var(--enter) skewX(-18deg)" data-to="var(--exit) skewX(18deg)" data-direction>Skew slide</option>
+                    <option value="roll" data-from="var(--enter) rotate(-110deg) scale(.65)" data-to="var(--exit) rotate(110deg) scale(.65)" data-fade data-direction>Roll</option>
+                    <option value="pull-away" data-to="var(--exit) scale(.7)" data-front="old" data-direction>Pull away</option>
+                </optgroup>
+                <optgroup label="Custom – Scale and rotation" data-custom>
+                    <option value="zoom" data-from="scale(.92)" data-to="scale(1.08)" data-fade>Zoom</option>
+                    <option value="zoom-back" data-from="scale(1.2)" data-to="scale(.8)" data-fade>Zoom back</option>
+                    <option value="deep-zoom" data-from="scale(.55)" data-to="scale(1.6)" data-fade>Deep zoom</option>
+                    <option value="soft-zoom" data-from="scale(.98)" data-to="scale(1.02)" data-fade>Soft zoom</option>
+                    <option value="pop" data-to="scale(1.08)" data-new="pop-in" data-fade>Pop</option>
+                    <option value="tilt" data-from="translateY(-10%) rotate(-8deg)" data-to="translateY(10%) rotate(8deg)" data-fade>Tilt</option>
+                    <option value="spin" data-from="rotate(-30deg) scale(.85)" data-to="rotate(30deg) scale(.85)" data-fade>Spin</option>
+                    <option value="counterspin" data-from="rotate(45deg) scale(.75)" data-to="rotate(-45deg) scale(.75)" data-fade>Counterspin</option>
+                    <option value="half-turn" data-from="rotate(-180deg) scale(.75)" data-to="rotate(180deg) scale(.75)" data-fade>Half turn</option>
+                    <option value="flip" data-from="var(--flip-in)" data-to="var(--flip-out)" data-fade data-direction>Flip</option>
+                    <option value="flip-slide" data-from="var(--enter) var(--flip-in)" data-to="var(--exit) var(--flip-out)" data-travel-in="35" data-travel-out="35" data-fade data-direction>Flip and slide</option>
+                    <option value="squash" data-from="scaleX(.08)" data-to="scaleX(.08)" data-fade>Squash</option>
+                    <option value="stretch" data-from="scaleY(1.6)" data-to="scaleY(.45)" data-fade>Stretch</option>
+                    <option value="twist" data-from="skew(-24deg, 12deg) scale(.82)" data-to="skew(24deg, -12deg) scale(.82)" data-fade>Twist</option>
+                </optgroup>
+                <optgroup label="Custom – Reveals" data-custom>
+                    <option value="wipe" data-mask="var(--wipe-start)" data-direction>Wipe</option>
+                    <option value="iris" data-mask="circle(0)" data-mask-end="circle(75%)">Iris</option>
+                    <option value="iris-corner" data-mask="circle(0 at 0 0)" data-mask-end="circle(145% at 0 0)">Corner iris</option>
+                    <option value="iris-bottom" data-mask="circle(0 at 50% 100%)" data-mask-end="circle(145% at 50% 100%)">Bottom iris</option>
+                    <option value="diamond" data-mask="polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)" data-mask-end="polygon(50% -50%, 150% 50%, 50% 150%, -50% 50%)">Diamond</option>
+                    <option value="curtain" data-mask="inset(0 50%)">Curtain</option>
+                    <option value="letterbox" data-mask="inset(50% 0)">Letterbox</option>
+                    <option value="window" data-mask="inset(50%)">Window</option>
+                    <option value="rounded-window" data-mask="inset(42% round 4rem)" data-mask-end="inset(0 round 0)">Rounded window</option>
+                    <option value="diagonal" data-mask="polygon(0 0, 0 0, 0 0)" data-mask-end="polygon(0 0, 200% 0, 0 200%)">Diagonal sweep</option>
+                    <option value="diagonal-back" data-mask="polygon(100% 100%, 100% 100%, 100% 100%)" data-mask-end="polygon(100% 100%, -100% 100%, 100% -100%)">Reverse diagonal</option>
+                    <option value="oval" data-mask="ellipse(0 0)" data-mask-end="ellipse(74% 74%)">Oval</option>
+                    <option value="corner-window" data-mask="inset(0 100% 100% 0)">Corner window</option>
+                </optgroup>
+                <optgroup label="Custom – Fade and filters" data-custom>
+                    <option value="fade-through" data-old="fade-through-out" data-new="fade-through-in">Fade through</option>
+                    <option value="blur" data-from-filter="blur(16px)" data-to-filter="blur(16px)" data-fade>Blur</option>
+                    <option value="soft-blur" data-from-filter="blur(5px)" data-to-filter="blur(5px)" data-fade>Soft blur</option>
+                    <option value="focus" data-from-filter="blur(24px)" data-fade>Focus in</option>
+                    <option value="zoom-blur" data-from="scale(.85)" data-to="scale(1.12)" data-from-filter="blur(20px)" data-to-filter="blur(20px)" data-fade>Zoom and blur</option>
+                    <option value="monochrome" data-from-filter="grayscale(1)" data-to-filter="grayscale(1)" data-fade>Monochrome</option>
+                    <option value="sepia" data-from-filter="sepia(1)" data-to-filter="sepia(1)" data-fade>Sepia</option>
+                    <option value="dim" data-from-filter="brightness(.15)" data-to-filter="brightness(.15)" data-fade>Dim</option>
+                    <option value="flash" data-from-filter="brightness(2.2)" data-to-filter="brightness(2.2)" data-fade>Flash</option>
+                    <option value="high-contrast" data-from-filter="grayscale(1) contrast(3)" data-to-filter="grayscale(1) contrast(3)" data-fade>High contrast</option>
+                    <option value="color-shift" data-from-filter="hue-rotate(-100deg) saturate(2)" data-to-filter="hue-rotate(100deg) saturate(2)" data-fade>Color shift</option>
+                </optgroup>
+            </select></label>
+            <label>Capture <select name="capture">
+                <option value="page">Whole page</option>
+                <option value="shared">Shared product tiles</option>
+                <option value="nested">Nested groups</option>
+            </select></label>
+            <label>Direction <select name="direction" disabled>
+                <option value="left">Left</option><option value="right">Right</option>
+                <option value="up">Up</option><option value="down">Down</option>
+            </select></label>
+        </fieldset>
+        <fieldset>
+            <legend>Timing</legend>
+            <label>Duration (ms) <input name="duration" type="number" min="0" max="3000" step="1" value="300"></label>
+            <label>Delay (ms) <input name="delay" type="number" min="0" max="1000" step="50" value="0"></label>
+            <label>Easing <select name="easing">
+                <option value="ease">Ease</option><option value="linear">Linear</option>
+                <option value="ease-in">Ease in</option><option value="ease-out">Ease out</option>
+                <option value="ease-in-out">Ease in-out</option>
+            </select></label>
+        </fieldset>
+        <div class="control-actions">
+            <button type="button" data-reset>Reset</button>
+            <button type="button" data-random aria-label="Randomize settings">Random</button>
+            <span id="transition-status" role="status"></span>
+        </div>
+    </form>
+    <details class="effect-code">
+        <summary>CSS code <span class="code-line-count"></span></summary>
+        <pre tabindex="0"><code></code></pre>
+        <div class="control-actions">
+            <button type="button">Copy code</button>
+            <span role="status"></span>
+        </div>
+    </details>
+</details>

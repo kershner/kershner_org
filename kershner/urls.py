@@ -54,6 +54,8 @@ urlpatterns = [
     # public-api-explorer
     path('public-api-explorer/', include(public_api_explorer_patterns)),
 
+    path('view-transitions/', include('apps.view_transitions.urls')),
+
     # Daggerwalk
     path('daggerwalk/', include(daggerwalk_patterns)),
 

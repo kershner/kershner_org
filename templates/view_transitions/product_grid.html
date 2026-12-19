@@ -1,0 +1,11 @@
+<ul class="catalog-grid">
+    {% for card in products %}
+        <li>
+            <a href="{% url 'view_transitions:product' card.number %}">
+                {% include 'view_transitions/product_placeholder.html' with product=card only %}
+                {{ card.name }}
+            </a>
+            <small>{{ card.category }} · ${{ card.price }}</small>
+        </li>
+    {% endfor %}
+</ul>
