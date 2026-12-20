@@ -31,7 +31,7 @@ CHANNELS = [
 ]
 
 
-@cache_page(60 * 60 * 24 * 30, key_prefix='twitchstack-preset')
+@cache_page(60 * 60 * 24 * 30, key_prefix='twitchstack-preset-v2')
 def twitchstack_preset(request):
     return render(request, 'twitchstack/index.html', {'channels': CHANNELS})
 

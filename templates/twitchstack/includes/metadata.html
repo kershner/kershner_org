@@ -1,0 +1,51 @@
+{% load kershner_tags %}
+{% if editable %}
+    {% url 'twitchstack' as viewer_path %}
+    {% firstof "TwitchStack – Multi-Twitch Viewer" as page_title %}
+    {% firstof "Watch multiple Twitch streams side by side. Add any channel, choose a layout, follow chat, and share your lineup and settings with a single link." as description %}
+{% else %}
+    {% url 'twitchstack-preset' as viewer_path %}
+    {% firstof "GameWalkin’ – Curated Multi-Twitch Viewer" as page_title %}
+    {% firstof "Explore classic game worlds at a relaxing pace. Watch Daggerwalk, No Man’s Walk, and Grand Theft Walk together in a curated TwitchStack lineup." as description %}
+{% endif %}
+{% firstof "https://kershner.org"|add:viewer_path as canonical_url %}
+{% settings_value 'BASE_S3_URL' as asset_base %}
+{% if asset_base|slice:":1" == "/" %}
+    {% firstof "https://kershner.org"|add:asset_base as asset_base %}
+{% endif %}
+{% firstof asset_base|add:"/img/twitchstack/social-preview.jpg?v=2" as preview_image %}
+{% firstof "TwitchStack in outlined white and solid pink beside three stream tiles" as image_alt %}
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="kershner.org">
+<meta property="og:title" content="{{ page_title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:image" content="{{ preview_image }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ image_alt }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page_title }}">
+<meta name="twitter:description" content="{{ description }}">
+<meta name="twitter:image" content="{{ preview_image }}">
+<meta name="twitter:image:alt" content="{{ image_alt }}">
+{% if editable %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": "{{ canonical_url|escapejs }}#app",
+    "name": "TwitchStack",
+    "url": "{{ canonical_url|escapejs }}",
+    "description": "{{ description|escapejs }}",
+    "image": "{{ preview_image|escapejs }}",
+    "applicationCategory": "MultimediaApplication",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true
+}
+</script>
+{% endif %}
