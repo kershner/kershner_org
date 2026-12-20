@@ -45,6 +45,8 @@ My home on the web.  A monolithic Django app served with Gunicorn via Nginx and 
 ___
 | Project | Code |
 |---------|--------------|
+| **[View Transition Playground](https://kershner.org/view-transitions/)** | [Python](https://github.com/kershner/kershner_org/tree/master/apps/view_transitions) · [JavaScript](https://github.com/kershner/kershner_org/blob/master/static/view-transitions/controls.js) · [CSS](https://github.com/kershner/kershner_org/blob/master/static/view-transitions/store.css) · [HTML](https://github.com/kershner/kershner_org/tree/master/templates/view_transitions) |
+| **[GameWalkin’](https://kershner.org/walk/)** | [Python](https://github.com/kershner/kershner_org/tree/master/apps/gamewalkin) · [JavaScript](https://github.com/kershner/kershner_org/blob/master/static/js/gamewalkin.js) · [Sass](https://github.com/kershner/kershner_org/blob/master/static/sass/gamewalkin.sass) |
 | **[Daggerwalk](https://kershner.org/daggerwalk/)** | [Python](https://github.com/kershner/kershner_org/tree/master/apps/daggerwalk) · [JavaScript](https://github.com/kershner/kershner_org/blob/master/static/js/daggerwalk/) · [Sass](https://github.com/kershner/kershner_org/blob/master/static/sass/daggerwalk.sass) |
 | **[public-api-explorer](https://kershner.org/public-api-explorer/)** | [JavaScript](https://github.com/kershner/public-api-explorer) |
 | **[AI Generated Quizzes](https://kershner.org/quiz/)** | [Python](https://github.com/kershner/kershner_org/tree/master/apps/ai_quiz) · [JavaScript](https://github.com/kershner/kershner_org/blob/master/static/js/aiQuiz.js) · [Sass](https://github.com/kershner/kershner_org/blob/master/static/sass/ai-quiz.sass) |
