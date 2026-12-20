@@ -59,6 +59,7 @@ def catalog(request, number=None):
     preview_start = (number + 1) * size + int(is_home)
     return render(request, 'view_transitions/store.html', {
         'layout': 'catalog', 'title': 'Demo Shop' if is_home else f'Collection {number + 1:02d}',
+        'is_playground_home': is_home,
         'products': products[offset:] + products[:offset],
         'next_collection': number + 1,
         'featured': product_data(size) if is_home else None,

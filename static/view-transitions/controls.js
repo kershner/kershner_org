@@ -2,6 +2,9 @@ const panel = document.querySelector('.playground');
 const form = panel.querySelector('form');
 const controls = form.elements;
 const fields = [...controls].filter((field) => field.name);
+const shareInput = form.querySelector('[data-share-url]');
+const shareStatus = form.querySelector('[data-share-status]');
+const shopLinks = document.querySelectorAll('header a[href], main a[href], .store-footer a[href]');
 const root = document.documentElement;
 const themeToggle = document.querySelector('#theme-toggle');
 const codePanel = panel.querySelector('.effect-code');
@@ -12,7 +15,7 @@ const styleRules = document.querySelector('#playground-styles').sheet?.cssRules 
 const keyframes = new Map([...styleRules].filter((rule) => rule.type === CSSRule.KEYFRAMES_RULE).map((rule) => [rule.name, rule]));
 const themeKey = 'kershner:view-transitions:theme';
 const panelKey = 'kershner:view-transitions:panel';
-const storageKey = 'kershner:view-transitions';
+const directionKey = 'kershner:view-transitions:navigation-direction';
 const supported = 'PageRevealEvent' in window && 'viewTransition' in PageRevealEvent.prototype;
 const directions = {
     left: { axis: 'X', sign: -1, wipe: 'inset(0 0 0 100%)' },
@@ -20,6 +23,13 @@ const directions = {
     up: { axis: 'Y', sign: -1, wipe: 'inset(100% 0 0 0)' },
     down: { axis: 'Y', sign: 1, wipe: 'inset(0 0 100% 0)' },
 };
+
+const directionOptions = Object.keys(directions);
+let randomDirection = pick(directionOptions);
+
+function pick(values) {
+    return values[Math.floor(Math.random() * values.length)];
+}
 
 function readTab(key) {
     try {
@@ -106,9 +116,10 @@ function effectCode() {
     for (const [side, suffix] of [['old', 'out'], ['new', 'in']]) {
         const animation = value(suffix);
         const declarations = [];
-        if (keyframes.has(animation)) {
+        const frames = keyframes.get(animation);
+        if (frames) {
             const name = `vt-${effect}-${suffix}`;
-            used.set(name, keyframes.get(animation));
+            used.set(name, frames);
             declarations.push(`animation-name: ${name};`);
         } else if (animation === 'none') {
             declarations.push('animation-name: none;');
@@ -121,18 +132,14 @@ function effectCode() {
     }
     for (const [name, animation] of used) {
         const frames = Array.from(animation.cssRules, (frame) => {
-            const declarations = [];
-            for (const property of Array.from(frame.style)) {
+            const declarations = Array.from(frame.style, (property) => {
                 const declaration = frame.style.getPropertyValue(property);
                 const variable = /^var\((--[\w-]+)(?:,\s*(.+))?\)$/.exec(declaration);
-                if (!variable) {
-                    declarations.push(`${property}: ${declaration};`);
-                    continue;
-                }
-                const resolved = computed.getPropertyValue(variable[1]).trim();
-                if (resolved || property === 'clip-path') declarations.push(`${property}: ${resolved || variable[2]};`);
-            }
-            return cssBlock(frame.keyText, declarations);
+                const resolved = variable ? computed.getPropertyValue(variable[1]).trim() : declaration;
+                const value = resolved || (property === 'clip-path' ? variable?.[2] : '');
+                return value ? `${property}: ${value};` : '';
+            });
+            return cssBlock(frame.keyText, declarations.filter(Boolean));
         });
         rules.push(cssBlock(`@keyframes ${name}`, frames));
     }
@@ -150,51 +157,85 @@ function refreshCode() {
 
 function applySettings() {
     const settings = Object.fromEntries(fields.map((field) => [field.name, field.value]));
-    const { effect, capture } = settings;
+    const { effect, capture, direction } = settings;
     Object.assign(root.dataset, { effect, capture });
-    applyPreset(controls.effect.selectedOptions[0], effect, settings.direction);
+    applyPreset(controls.effect.selectedOptions[0], effect, direction === 'random' ? randomDirection : direction);
     for (const name of ['duration', 'delay']) {
         const input = controls[name];
         const value = Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : Number(input.defaultValue);
-        root.style.setProperty(`--vt-${name}`, `${Math.min(Number(input.max), Math.max(0, value))}ms`);
+        settings[name] = String(Math.min(Number(input.max), Math.max(Number(input.min), value)));
+        root.style.setProperty(`--vt-${name}`, `${settings[name]}ms`);
     }
     root.style.setProperty('--vt-easing', settings.easing);
     refreshCode();
     return settings;
 }
 
-function restorePage(reset = false) {
-    applyTheme(readTab(themeKey));
+function settingsUrl(href, settings, theme) {
+    const url = new URL(href, location.href);
+    for (const { name } of fields) {
+        if (settings) url.searchParams.set(name, settings[name]);
+        else url.searchParams.delete(name);
+    }
+    if (theme) url.searchParams.set('theme', theme);
+    else url.searchParams.delete('theme');
+    return url;
+}
+
+function sharedTheme() {
+    const theme = new URLSearchParams(location.search).get('theme');
+    return root.dataset.theme === 'dark' || theme === 'light' ? root.dataset.theme : null;
+}
+
+function updateShopLinks(settings, theme) {
+    for (const link of shopLinks) link.href = settingsUrl(link.href, settings, theme);
+}
+
+function restorePage() {
+    const params = new URLSearchParams(location.search);
+    const theme = params.get('theme');
+    applyTheme(theme === 'dark' || theme === 'light' ? theme : readTab(themeKey));
     panel.open = readTab(panelKey) !== 'closed';
     form.reset();
-    try {
-        const saved = reset ? {} : JSON.parse(readTab(storageKey)) ?? {};
-        for (const field of fields) {
-            if (typeof saved[field.name] === 'string') field.value = saved[field.name];
+    const hasSettings = fields.some(({ name }) => params.has(name));
+    for (const field of fields) {
+        const value = params.get(field.name);
+        if (value === null) continue;
+        if (field.options) {
+            if ([...field.options].some((option) => option.value === value && !option.disabled)) field.value = value;
+        } else if (/^\d+(?:\.\d+)?$/.test(value) && Number(value) <= Number(field.max)) {
+            field.value = value;
         }
-    } catch {
-        // Malformed saved settings leave the form defaults in place.
     }
-    applySettings();
+    const settings = applySettings();
+    updateShopLinks(hasSettings ? settings : null, sharedTheme());
 }
 
 function savePanelState() {
     writeTab(panelKey, panel.open ? null : 'closed');
 }
 
+function writeSettingsUrl(settings, theme = sharedTheme()) {
+    const url = settingsUrl(location.href, settings, theme);
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+    updateShopLinks(settings, theme);
+    shareInput.hidden = true;
+    shareStatus.textContent = '';
+}
+
 function resetSettings() {
-    writeTab(storageKey, null);
     form.reset();
     applySettings();
+    writeSettingsUrl(null);
 }
 
 function saveSettings() {
-    writeTab(storageKey, JSON.stringify(applySettings()));
+    writeSettingsUrl(applySettings());
 }
 
 function chooseDifferent(field, values) {
     const choices = values.filter((value) => value !== field.value);
-    if (choices.length) field.value = choices[Math.floor(Math.random() * choices.length)];
+    if (choices.length) field.value = pick(choices);
 }
 
 function randomizeSettings() {
@@ -204,54 +245,74 @@ function randomizeSettings() {
         const values = [...field.querySelectorAll(selector)].filter((option) => !option.disabled).map((option) => option.value);
         chooseDifferent(field, values);
     }
-    for (const [field, minimum, step] of [[controls.duration, 50, 50], [controls.delay, 0, Number(controls.delay.step)]]) {
-        const count = Math.floor((Number(field.max) - minimum) / step) + 1;
-        chooseDifferent(field, Array.from({ length: count }, (_, index) => String(minimum + index * step)));
-    }
+    chooseDifferent(controls.duration, ['200', '250', '300', '350', '400', '450', '500', '550', '600']);
+    chooseDifferent(controls.delay, ['0', '50', '100', '150']);
     saveSettings();
 }
 
-function configureTransition(event) {
-    if (!event.viewTransition) return;
-    const effect = controls.effect.value;
-    if (effect === 'none') event.viewTransition.skipTransition();
-    else event.viewTransition.types?.add(`demo-${effect}`);
+function skipIfDisabled(event) {
+    if (controls.effect.value === 'none') event.viewTransition?.skipTransition();
 }
 
-const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
-if (reloaded) writeTab(storageKey, null);
-restorePage(reloaded);
+async function copyText(text, status, label, selectText) {
+    try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = `${label} copied.`;
+    } catch {
+        selectText();
+        status.textContent = `${label} selected. Use your browser’s copy command.`;
+    }
+}
+
+if (!CSS.supports('view-transition-group', 'storefront')) {
+    const nested = controls.capture.querySelector('[value="nested"]');
+    nested.disabled = true;
+    nested.textContent += ' (unavailable)';
+}
+restorePage();
 themeToggle.hidden = false;
 themeToggle.addEventListener('click', () => {
     applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
     writeTab(themeKey, root.dataset.theme);
-    refreshCode();
+    writeSettingsUrl(applySettings(), root.dataset.theme);
 });
 form.addEventListener('input', saveSettings);
 form.querySelector('[data-reset]').addEventListener('click', resetSettings);
 form.querySelector('[data-random]').addEventListener('click', randomizeSettings);
+form.querySelector('[data-copy-url]').addEventListener('click', () => {
+    const url = settingsUrl(location.href, applySettings(), root.dataset.theme).href;
+    shareInput.hidden = true;
+    copyText(url, shareStatus, 'URL', () => {
+        shareInput.hidden = false;
+        shareInput.value = url;
+        shareInput.focus();
+        shareInput.select();
+    });
+});
 panel.addEventListener('toggle', (event) => {
     if (event.target === panel) savePanelState();
 });
 window.addEventListener('pagehide', savePanelState);
-codePanel.querySelector('button').addEventListener('click', async () => {
-    const text = code.textContent;
-    try {
-        await navigator.clipboard.writeText(text);
-        copyStatus.textContent = 'Copied';
-    } catch {
-        const range = document.createRange();
-        range.selectNodeContents(code);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        copyStatus.textContent = 'Code selected. Use your browser’s copy command.';
-    }
+codePanel.querySelector('button').addEventListener('click', () => {
+    copyText(code.textContent, copyStatus, 'Code', () => window.getSelection().selectAllChildren(code));
 });
-window.addEventListener('pageswap', configureTransition);
+window.addEventListener('pageswap', (event) => {
+    const random = event.viewTransition && controls.direction.value === 'random' && !controls.direction.disabled;
+    if (random) {
+        randomDirection = pick(directionOptions.filter((direction) => direction !== randomDirection));
+        applySettings();
+    }
+    writeTab(directionKey, random ? randomDirection : null);
+    skipIfDisabled(event);
+});
 window.addEventListener('pagereveal', (event) => {
-    if (event.viewTransition) restorePage();
-    configureTransition(event);
+    if (event.viewTransition) {
+        const outgoingDirection = readTab(directionKey);
+        if (directionOptions.includes(outgoingDirection)) randomDirection = outgoingDirection;
+        writeTab(directionKey, null);
+        restorePage();
+    }
+    skipIfDisabled(event);
 });
 window.addEventListener('pageshow', (event) => {
     if (event.persisted) restorePage();
@@ -259,10 +320,5 @@ window.addEventListener('pageshow', (event) => {
 
 if (!supported) {
     document.querySelector('#transition-status').textContent = 'Page transitions are unavailable in this browser.';
-}
-if (!CSS.supports('view-transition-group', 'storefront')) {
-    const nested = controls.capture.querySelector('[value="nested"]');
-    nested.disabled = true;
-    nested.textContent += ' (unavailable)';
 }
 panel.hidden = false;

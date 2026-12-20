@@ -4,7 +4,49 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ title }} · View Transition Playground</title>
+    {% if is_playground_home %}
+        {% firstof "CSS View Transition Playground" as meta_title %}
+        {% firstof "Try cross-document CSS View Transitions in an interactive demo shop. Preview effects and shared elements, adjust timing and easing, copy the CSS, and share your settings." as meta_description %}
+    {% else %}
+        {% firstof title|add:" · CSS View Transition Playground" as meta_title %}
+        {% firstof "Explore a sample page in the CSS View Transition Playground. Try native page transitions and share your settings." as meta_description %}
+        <meta name="robots" content="noindex, follow">
+    {% endif %}
+    {% firstof "https://kershner.org"|add:request.path as canonical_url %}
+    <title>{{ meta_title }}</title>
+    <meta name="description" content="{{ meta_description }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="kershner.org">
+    <meta property="og:title" content="{{ meta_title }}">
+    <meta property="og:description" content="{{ meta_description }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ meta_title }}">
+    <meta name="twitter:description" content="{{ meta_description }}">
+    {% if is_playground_home %}
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": "{{ canonical_url|escapejs }}#playground",
+        "url": "{{ canonical_url|escapejs }}",
+        "name": "CSS View Transition Playground",
+        "description": "An interactive demo for trying cross-document CSS View Transitions on a sample storefront.",
+        "applicationCategory": "DeveloperApplication",
+        "browserRequirements": "A browser with cross-document View Transitions support to preview animations.",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "featureList": [
+            "Preview native cross-document CSS View Transitions",
+            "Try shared-element transitions",
+            "Adjust effect, direction, duration, delay, and easing",
+            "Copy generated CSS",
+            "Share settings by URL"
+        ]
+    }
+    </script>
+    {% endif %}
     <link rel="icon" href="{% static 'img/favicon/favicon.ico' %}">
     <link id="playground-styles" rel="stylesheet" href="{% url 'view_transitions:stylesheet' %}">
     <script defer blocking="render" src="{% static 'view-transitions/controls.js' %}"></script>
@@ -25,7 +67,9 @@
         {% if layout == 'catalog' %}
             <section class="catalog-intro">
                 <h1>{{ title }}</h1>
-                <p>Each shop link loads a new page rendered by Django. Native CSS View Transitions animate the change in the browser. Open a sample product to see it happen.</p>
+                <p>
+                Click a shop link to see a native CSS View Transition. Django renders a new page on the server, and your browser animates the change between pages.
+                </p>
             </section>
         {% elif layout == 'product' %}
             <a href="{% url 'view_transitions:collection' collection %}">← Back to the collection</a>
@@ -45,7 +89,7 @@
                     <dt>Material</dt><dd>{{ item.material }}</dd>
                     <dt>Package contents</dt><dd>One item</dd>
                 </dl>
-                <h3>Sample delivery and returns</h3>
+                <h3 id="delivery-and-returns">Sample delivery and returns</h3>
                 <p>Standard delivery is shown as 3–5 business days. The sample returns window is 30 days from delivery.</p>
             </section>
         {% else %}
@@ -56,7 +100,7 @@
                     {% include 'view_transitions/product_placeholder.html' with product=item only %}
                 </a>
                 {% for heading, paragraph in paragraphs %}
-                    <h2>{{ heading }}</h2>
+                    <h2 id="{{ heading|slugify }}">{{ heading }}</h2>
                     <p>{{ paragraph }}</p>
                 {% endfor %}
                 <p><a href="{% url 'view_transitions:journal' next_journal %}">Next article →</a></p>
@@ -108,7 +152,42 @@
     </main>
 
     <footer class="site-footer">
-        <a href="{% url 'home' %}">kershner<span>.org</span><span class="footer-arrow" aria-hidden="true">↗</span></a>
+        <section class="store-footer" aria-labelledby="store-footer-title">
+            <div>
+                <h2 id="store-footer-title">Demo Shop</h2>
+                <p>Sample homeware, lighting, and textiles.</p>
+            </div>
+            <nav aria-label="Demo shop footer">
+                <div>
+                    <h3>Shop</h3>
+                    <ul>
+                        <li><a href="{% url 'view_transitions:catalog' %}">All products</a></li>
+                        <li><a href="{% url 'view_transitions:collection' 1 %}">New arrivals</a></li>
+                        <li><a href="{% url 'view_transitions:collection' 2 %}">Collections</a></li>
+                        <li><a href="{% url 'view_transitions:product' 3 %}">Featured product</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Journal</h3>
+                    <ul>
+                        <li><a href="{% url 'view_transitions:journal' 0 %}">Latest stories</a></li>
+                        <li><a href="{% url 'view_transitions:journal' 0 %}#arrangement">Arrangement</a></li>
+                        <li><a href="{% url 'view_transitions:journal' 1 %}#color-and-texture">Color and texture</a></li>
+                        <li><a href="{% url 'view_transitions:journal' 2 %}">From the archive</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Help</h3>
+                    <ul>
+                        <li><a href="{% url 'view_transitions:info' 'about' %}">About the shop</a></li>
+                        <li><a href="{% url 'view_transitions:info' 'contact' %}">Contact</a></li>
+                        <li><a href="{% url 'view_transitions:product' 3 %}#delivery-and-returns">Delivery and returns</a></li>
+                        <li><a href="{% url 'view_transitions:info' 'contact' %}#example-support-hours">Support hours</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </section>
+        <a class="site-credit" href="{% url 'home' %}">kershner<span>.org</span><span class="footer-arrow" aria-hidden="true">↗</span></a>
     </footer>
 
     {% include 'view_transitions/settings.html' only %}

@@ -3,9 +3,18 @@
     <div class="settings-heading">
         <h2 class="settings-title">View transitions</h2>
         <a class="docs-link" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/View_transitions" target="_blank" rel="noopener" aria-label="CSS View Transitions on MDN (opens in a new tab)">MDN</a>
+        <a class="docs-link" href="https://github.com/kershner/kershner_org/tree/master/static/view-transitions" target="_blank" rel="noopener" aria-label="Demo source code (opens in a new tab)">Code</a>
     </div>
     <p class="settings-intro">The browser captures the outgoing and incoming pages, then animates between them. Pick an effect and follow a shop link to try it.</p>
     <form autocomplete="off">
+        <div class="control-actions">
+            <button type="button" data-reset>Reset</button>
+            <button type="button" data-random aria-label="Randomize settings">Random</button>
+            <button type="button" data-copy-url>Copy URL</button>
+            <input type="url" aria-label="Share URL" data-share-url readonly hidden>
+            <span data-share-status role="status"></span>
+            <span id="transition-status" role="status"></span>
+        </div>
         <fieldset>
             <legend>Transition</legend>
             <label>Effect <select name="effect">
@@ -58,6 +67,36 @@
                     <option value="oval" data-mask="ellipse(0 0)" data-mask-end="ellipse(74% 74%)">Oval</option>
                     <option value="corner-window" data-mask="inset(0 100% 100% 0)">Corner window</option>
                 </optgroup>
+                <optgroup label="Custom – Graphic reveals" data-custom>
+                    <option value="aperture" data-mask="polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)" data-mask-end="polygon(50% -60%, 160% -10%, 160% 110%, 50% 160%, -60% 110%, -60% -10%)">Hexagonal aperture</option>
+                    <option value="chevron" data-mask="polygon(-30% 0, -30% 0, 0 50%, -30% 100%, -30% 100%)" data-mask-end="polygon(0 0, 100% 0, 130% 50%, 100% 100%, 0 100%)">Chevron sweep</option>
+                    <option value="sawtooth" data-new="sawtooth-in">Sawtooth sweep</option>
+                    <option value="spotlight" data-new="spotlight-in">Moving spotlight</option>
+                    <option value="shutters" data-new="shutters-in">Venetian blinds</option>
+                    <option value="ink-drop" data-new="ink-drop-in">Ink drop</option>
+                    <option value="rounded-card" data-new="rounded-card-in">Expanding card</option>
+                    <option value="page-peel" data-old="page-peel-out" data-front="old">Page peel</option>
+                </optgroup>
+                <optgroup label="Custom – Motion sequences" data-custom>
+                    <option value="pendulum" data-new="pendulum-in" data-to="translateX(-38%) rotate(-20deg)" data-fade>Pendulum</option>
+                    <option value="spring" data-new="spring-in" data-old="spring-out">Spring slide</option>
+                    <option value="boomerang" data-new="boomerang-in" data-old="boomerang-out">Boomerang</option>
+                    <option value="orbit" data-new="orbit-in" data-old="orbit-out">Orbit</option>
+                    <option value="paper-fold" data-new="paper-fold-in" data-to="perspective(900px) rotateX(78deg) translateY(28%)" data-to-filter="brightness(.65)" data-fade>Paper fold</option>
+                    <option value="fall-away" data-old="fall-away-out" data-front="old">Fall away</option>
+                    <option value="card-shuffle" data-new="card-shuffle-in" data-old="card-shuffle-out" data-front="old">Card shuffle</option>
+                    <option value="stretch-snap" data-new="stretch-snap-in" data-to="translateY(-30%) scale(1.18, .66)" data-fade>Stretch and snap</option>
+                </optgroup>
+                <optgroup label="Custom – Camera and screen" data-custom>
+                    <option value="rack-focus" data-new="rack-focus-in" data-old="rack-focus-out">Rack focus</option>
+                    <option value="dolly-zoom" data-new="dolly-zoom-in" data-to="translateY(-17%) scale(1.68)" data-to-filter="blur(5px)" data-fade>Dolly forward</option>
+                    <option value="film-splice" data-new="film-splice-in" data-old="film-splice-out">Film splice</option>
+                    <option value="scanline" data-new="scanline-in">CRT power on</option>
+                    <option value="night-vision" data-new="night-vision-in" data-to-filter="grayscale(1) brightness(.55)" data-fade>Night vision</option>
+                    <option value="heat-haze" data-new="heat-haze-in" data-to="skewX(-8deg) scale(1.04)" data-to-filter="blur(7px) sepia(.45)" data-fade>Heat haze</option>
+                    <option value="halation" data-new="halation-in" data-to-filter="blur(12px) sepia(.5) saturate(1.3)" data-fade>Film halation</option>
+                    <option value="glitch" data-new="glitch-in" data-old="glitch-out">Signal glitch</option>
+                </optgroup>
                 <optgroup label="Custom – Fade and filters" data-custom>
                     <option value="fade-through" data-old="fade-through-out" data-new="fade-through-in">Fade through</option>
                     <option value="blur" data-from-filter="blur(16px)" data-to-filter="blur(16px)" data-fade>Blur</option>
@@ -80,6 +119,7 @@
             <label>Direction <select name="direction" disabled>
                 <option value="left">Left</option><option value="right">Right</option>
                 <option value="up">Up</option><option value="down">Down</option>
+                <option value="random">Random</option>
             </select></label>
         </fieldset>
         <fieldset>
@@ -92,11 +132,6 @@
                 <option value="ease-in-out">Ease in-out</option>
             </select></label>
         </fieldset>
-        <div class="control-actions">
-            <button type="button" data-reset>Reset</button>
-            <button type="button" data-random aria-label="Randomize settings">Random</button>
-            <span id="transition-status" role="status"></span>
-        </div>
     </form>
     <details class="effect-code">
         <summary>CSS code <span class="code-line-count"></span></summary>
