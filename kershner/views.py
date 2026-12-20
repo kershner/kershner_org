@@ -9,7 +9,7 @@ from django.conf import settings
 import json
 
 
-@cache_page(60 * 60 * 24 * 30)  # 30 days
+@cache_page(60 * 60 * 24 * 30, key_prefix='portfolio-home-v2')
 def home(request):
     projects = Project.objects.filter(hidden=False).order_by('position').all()
     projects_serializer = ProjectSerializer(projects, many=True)
