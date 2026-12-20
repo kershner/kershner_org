@@ -8,6 +8,7 @@
     let channels = streams.map(stream => stream.dataset.channel);
     const controls = [...document.querySelectorAll('[data-setting]')];
     const players = new Map(); // Ready players only.
+    const appliedMute = new WeakMap();
     const live = new Map(); // Unknown channels remain visible until Twitch reports a status.
     const vods = new Map();
     const autoPaused = new Set();
@@ -38,14 +39,16 @@
     let switchTimer;
     let switchSchedule;
 
-    function readControls() {
-        return Object.fromEntries(controls.map(control => [control.name,
-            control.type === 'checkbox' ? control.checked :
-                control.type === 'number' ? control.valueAsNumber : control.value
-        ]));
+    function readControl(control) {
+        if (control.type === 'checkbox') return control.checked;
+        if (control.type === 'number') return control.valueAsNumber;
+        return control.value;
     }
 
-    const defaults = { focused: channels[0], ...readControls() };
+    const defaults = {
+        focused: channels[0],
+        ...Object.fromEntries(controls.map(control => [control.name, readControl(control)])),
+    };
     function normalize(input) {
         const values = { ...defaults, focused: channels[0] };
         if (!input || typeof input !== 'object') return values;
@@ -78,10 +81,17 @@
     // Hidden or paused embeds may not have reported a live status yet.
     const switchChoices = () => availableChannels().filter(channel => live.get(channel) !== false || vods.has(channel));
 
-    function applyAudio() {
+    function applyAudio(force) {
         const source = state.muted ? null : resolveChannel(state.audio);
-        players.forEach((player, channel) => { if (channel !== source) player.setMuted(true); });
-        players.get(source)?.setMuted(false);
+        function setMuted(player, muted) {
+            // Leave Twitch's own mute control alone when our audio routing hasn't changed.
+            if (!force && appliedMute.get(player) === muted) return;
+            player.setMuted(muted);
+            appliedMute.set(player, muted);
+        }
+        players.forEach((player, channel) => { if (channel !== source) setMuted(player, true); });
+        const player = players.get(source);
+        if (player) setMuted(player, false);
     }
 
     function applyPlayback(player, channel) {
@@ -112,12 +122,12 @@
         }, state.interval * 1000);
     }
 
-    function update() {
+    function update(forceAudio = false) {
         const available = availableChannels();
         if (available.length && !available.includes(state.focused)) state.focused = available[0];
         controls.forEach(control => {
             // Player events and auto-switch must not overwrite an in-progress edit.
-            if (control === document.activeElement) return;
+            if (control.type === 'number' && control === document.activeElement) return;
             if (control.type === 'checkbox') control.checked = state[control.name];
             else control.value = state[control.name];
         });
@@ -159,7 +169,7 @@
                 }
             });
         }
-        applyAudio();
+        applyAudio(forceAudio);
         players.forEach(applyPlayback);
         if (saveLocally) {
             try { localStorage.setItem(storageKey, JSON.stringify(editable ? { channels, settings: state } : state)); }
@@ -209,18 +219,19 @@
     $('#reset-settings')?.addEventListener('click', () => {
         state = normalize(null);
         autoSwitching = false;
-        update();
+        update(true);
         if (document.fullscreenElement) fullscreen();
     });
     document.addEventListener('change', event => {
-        if (!event.target.matches('[data-setting]')) return;
-        state = normalize({ focused: state.focused, ...readControls() });
-        if (event.target.type === 'number') event.target.value = state[event.target.name];
-        update();
+        const control = event.target;
+        if (!control.matches('[data-setting]')) return;
+        state = normalize({ ...state, [control.name]: readControl(control) });
+        if (control.type === 'number') control.value = state[control.name];
+        update(control.name === 'audio' || control.name === 'muted');
     });
     const shortcuts = {
         arrowleft: () => step(-1), arrowright: () => step(1),
-        m: () => { state.muted = true; update(); },
+        m: () => { state.muted = true; update(true); },
         t: toggleAutoSwitch, f: fullscreen, c: () => { state.chatOpen = !state.chatOpen; update(); }
     };
     document.addEventListener('keydown', event => {
@@ -263,6 +274,7 @@
             ...(archive ? { video: `v${archive}` } : { channel }),
             width: '100%', height: '100%', parent: [location.hostname], autoplay, muted: true
         });
+        appliedMute.set(player, true);
         let vodRequested = false;
         async function playOfflineVod() {
             if (vodRequested || live.get(channel) === true) return;
