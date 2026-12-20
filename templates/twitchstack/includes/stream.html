@@ -1,0 +1,24 @@
+<section class="stream" data-channel="{{ channel.id }}" aria-label="{{ channel.name }}">
+    <div class="stream-heading">
+        <button class="focus-stream" type="button" aria-label="{{ channel.name }}" aria-pressed="{{ forloop.first|yesno:"true,false" }}" title="Focus this stream; click again to play or pause">
+            <span class="channel-icon" aria-hidden="true">
+                {% if channel.icon %}<img src="{{ channel.icon }}" alt="" width="44" height="44" decoding="async">{% endif %}
+                <span class="playback-symbol">&#9654;</span>
+            </span>
+            <span class="stream-info">
+                <span class="channel-name">{{ channel.name }}</span>
+                <span class="status" role="status">Loading player...</span>
+            </span>
+        </button>
+        <details class="social-links">
+            <summary>Links</summary>
+            <nav aria-label="{{ channel.name }} links">
+                <a href="https://www.twitch.tv/{{ channel.id }}" target="_blank" rel="noopener">Twitch</a>
+                {% for label, url in channel.links %}
+                <a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a>
+                {% endfor %}
+            </nav>
+        </details>
+    </div>
+    <div class="player" id="player-{{ channel.id }}"></div>
+</section>

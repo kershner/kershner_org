@@ -1,3 +1,5 @@
+import re
+
 from django.shortcuts import render
 from django.views.decorators.cache import cache_page
 from django.http import JsonResponse
@@ -29,14 +31,19 @@ CHANNELS = [
 ]
 
 
-@cache_page(60 * 60 * 24 * 30)  # 30 days
-def gamewalkin(request):
-    return render(request, 'gamewalkin/index.html', {'channels': CHANNELS})
+@cache_page(60 * 60 * 24 * 30, key_prefix='twitchstack-preset')
+def twitchstack_preset(request):
+    return render(request, 'twitchstack/index.html', {'channels': CHANNELS})
+
+
+def twitchstack(request):
+    return render(request, 'twitchstack/index.html', {'channels': CHANNELS, 'editable': True})
 
 
 @require_GET
-def channel_vod(request, channel):
-    if channel not in {item['id'] for item in CHANNELS}:
+def channel_vod(request, channel, editable=False):
+    if not (re.fullmatch(r'[a-z0-9_]{1,25}', channel) if editable else
+            channel in {item['id'] for item in CHANNELS}):
         return JsonResponse({'error': 'Unknown channel'}, status=404)
     try:
         video_id = first_vod(channel)

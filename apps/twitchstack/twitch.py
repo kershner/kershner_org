@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.cache import cache
 
 
-TOKEN_KEY = 'gamewalkin:twitch_app_token'
+TOKEN_KEY = 'twitchstack:twitch_app_token'
 
 
 def _headers():
@@ -42,15 +42,16 @@ def _get(resource, params):
 
 
 def first_vod(channel):
-    key = f'gamewalkin:vod:{channel}'
+    key = f'twitchstack:vod:{channel}'
     cached = cache.get(key)
     if cached is not None:
         return cached or None
-    user_key = f'gamewalkin:twitch_user:{channel}'
+    user_key = f'twitchstack:twitch_user:{channel}'
     user_id = cache.get(user_key)
     if not user_id:
         users = _get('users', {'login': channel})
         if not users:
+            cache.set(key, '', timeout=60)
             return None
         user_id = users[0]['id']
         cache.set(user_key, user_id, timeout=86400)

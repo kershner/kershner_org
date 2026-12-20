@@ -4,19 +4,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Explore classic games at a relaxing pace with several interactive Twitch streams.">
-    <title>GameWalkin'</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="{% settings_value 'BASE_S3_URL' %}/img/gamewalkin/favicon-32x32.png">
-    <link rel="icon" type="image/svg+xml" sizes="any" href="{% settings_value 'BASE_S3_URL' %}/img/gamewalkin/favicon.svg">
-    <link rel="apple-touch-icon" sizes="180x180" href="{% settings_value 'BASE_S3_URL' %}/img/gamewalkin/apple-touch-icon.png">
-    <link rel="stylesheet" href="{% settings_value 'BASE_S3_URL' %}/css/gamewalkin.css">
+    <meta name="description" content="{% if editable %}Watch and share a custom lineup of Twitch streams.{% else %}Explore classic games at a relaxing pace with several interactive Twitch streams.{% endif %}">
+    <title>{% if editable %}TwitchStack{% else %}GameWalkin'{% endif %}</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/favicon-32x32.png?v=2">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/favicon.svg?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/apple-touch-icon.png?v=2">
+    <link rel="stylesheet" href="{% settings_value 'BASE_S3_URL' %}/css/twitchstack.css?v=12">
     <script defer src="https://player.twitch.tv/js/embed/v1.js"></script>
-    <script defer src="{% settings_value 'BASE_S3_URL' %}/js/gamewalkin.js"></script>
+    <script defer src="{% settings_value 'BASE_S3_URL' %}/js/twitchstack.js?v=10"></script>
 </head>
 <body>
     <header class="toolbar">
+        {% if editable %}<h1><a id="brand-home" href="{% url 'twitchstack' %}"><span class="brand-prefix">Twitch</span><span class="brand-mark">Stack</span></a></h1>{% else %}
         <h1 aria-label="GameWalkin'"><span class="brand-prefix">Game</span><span>Walkin<span class="brand-mark">'</span></span></h1>
+        {% endif %}
         <nav class="controls" aria-label="Viewer controls">
+            {% if editable %}
+            <details id="stack" class="toolbar-menu">
+                <summary>Channels</summary>
+                <div class="toolbar-panel stack-panel">
+                    <form id="add-channels">
+                        <textarea id="channel-input" rows="1" aria-label="Twitch usernames or channel URLs" placeholder="Usernames or Twitch URLs" required></textarea>
+                        <button type="submit">Add</button>
+                    </form>
+                    <ol id="channel-list" aria-label="Channel order" hidden></ol>
+                    <div class="stack-footer">
+                        <button id="share-stack" type="button">Share stack</button>
+                        <p id="stack-message" role="status"></p>
+                    </div>
+                    <input id="share-url" aria-label="Share link" type="url" readonly hidden>
+                </div>
+            </details>
+            {% endif %}
             <details id="settings" class="toolbar-menu">
                 <summary>Settings</summary>
                 <div class="toolbar-panel settings-panel">
@@ -49,7 +68,7 @@
                             <label><span>Mute all streams</span><input type="checkbox" name="muted" data-setting checked></label>
                             <label class="setting-field"><span>Source</span>
                                 <select name="audio" data-setting>
-                                    {% include 'gamewalkin/includes/channel_options.html' %}
+                                    {% include 'twitchstack/includes/channel_options.html' %}
                                 </select>
                             </label>
                         </fieldset>
@@ -58,13 +77,14 @@
                             <label><span>Show chat</span><input type="checkbox" name="chatOpen" data-setting aria-controls="chat-panel"></label>
                             <label class="setting-field"><span>Channel</span>
                                 <select name="chatChannel" data-setting>
-                                    {% include 'gamewalkin/includes/channel_options.html' %}
+                                    {% include 'twitchstack/includes/channel_options.html' %}
                                 </select>
                             </label>
                             <label class="setting-field"><span>Placement</span>
                                 <select name="chatPosition" data-setting>
-                                    <option value="side">Right side</option>
-                                    <option value="below">Below players</option>
+                                    <option value="side">Right side{% if editable %} on wide screens{% endif %}</option>
+                                    {% if editable %}<option value="above">Above players</option>{% endif %}
+                                    <option value="below"{% if editable %} selected{% endif %}>Below players</option>
                                 </select>
                             </label>
                         </fieldset>
@@ -74,6 +94,9 @@
                         <option value="60">1 minute</option>
                         <option value="300">5 minutes</option>
                     </datalist>
+                    <div class="settings-footer">
+                        <button id="reset-settings" type="button" aria-label="Reset settings">Reset</button>
+                    </div>
                     <p id="message" role="status"></p>
                 </div>
             </details>
@@ -86,9 +109,11 @@
                             <tr><th scope="col">Key</th><th scope="col">Action</th></tr>
                         </thead>
                         <tbody>
+                            {% if editable %}<tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Focus stream by position</td></tr>{% else %}
                             {% for channel in channels %}
                             <tr><td><kbd>{{ forloop.counter }}</kbd></td><td>Focus {{ channel.name }}</td></tr>
                             {% endfor %}
+                            {% endif %}
                             <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Focus previous / next stream</td></tr>
                             <tr><td><kbd>C</kbd></td><td>Show / hide chat</td></tr>
                             <tr><td><kbd>M</kbd></td><td>Mute all streams</td></tr>
@@ -100,40 +125,50 @@
             </details>
         </nav>
     </header>
-    <main id="viewer">
+    {% if editable %}
+    <dialog id="shared-stack" aria-labelledby="shared-title">
+        <h2 id="shared-title">Shared TwitchStack</h2>
+        <p id="shared-channels"></p>
+        <form method="dialog">
+            <button value="cancel" autofocus>Cancel</button>
+            <button value="visit">Open for this visit</button>
+            <button value="save">Save as my stack</button>
+        </form>
+    </dialog>
+    <template id="preset-streams">
+        {% for channel in channels %}
+            {% include 'twitchstack/includes/stream.html' %}
+        {% endfor %}
+    </template>
+    <template id="stream-template">{% include 'twitchstack/includes/stream.html' with channel=None %}</template>
+    {% endif %}
+    <main id="viewer"{% if editable %} data-twitchstack{% endif %}>
         <div id="streams" data-layout="focus">
-            {% for channel in channels %}
-            <section class="stream" data-channel="{{ channel.id }}" aria-label="{{ channel.name }}">
-                <div class="stream-heading">
-                    <button class="focus-stream" type="button" aria-label="{{ channel.name }}" aria-pressed="{{ forloop.first|yesno:"true,false" }}" title="Focus this stream; click again to play or pause">
-                        <span class="channel-icon" aria-hidden="true">
-                            <img src="{{ channel.icon }}" alt="" width="44" height="44" decoding="async">
-                            <span class="playback-symbol">&#9654;</span>
-                        </span>
-                        <span class="stream-info">
-                            <span>{{ channel.name }}</span>
-                            <span class="status" role="status">Loading player...</span>
-                        </span>
-                    </button>
-                    <details class="social-links">
-                        <summary>Links</summary>
-                        <nav aria-label="{{ channel.name }} links">
-                            <a href="https://www.twitch.tv/{{ channel.id }}" target="_blank" rel="noopener">Twitch</a>
-                            {% for label, url in channel.links %}
-                            <a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a>
-                            {% endfor %}
-                        </nav>
-                    </details>
-                </div>
-                <div class="player" id="player-{{ channel.id }}"></div>
-            </section>
-            {% endfor %}
+            {% if not editable %}{% for channel in channels %}
+            {% include 'twitchstack/includes/stream.html' %}
+            {% endfor %}{% endif %}
         </div>
+        {% if editable %}
+        <section id="no-channels" aria-labelledby="empty-stack-title" hidden>
+            <h2 id="empty-stack-title">Build your Stream Stack</h2>
+            <p>Add Twitch usernames or channel links to watch streams side by side.</p>
+            <div class="empty-stack-actions">
+                <button id="open-stack" type="button">Add Twitch channels</button>
+                <button id="load-preset" type="button">GameWalkin'</button>
+            </div>
+        </section>
+        {% endif %}
         <p id="empty" hidden>No streams to show. Turn off “Hide offline streams” in Settings to see the channel links.</p>
         <aside id="chat-panel" aria-label="Stream chat" hidden>
             <iframe id="chat" title="Twitch chat"></iframe>
         </aside>
     </main>
     <noscript>Enable JavaScript to watch here, or use the Twitch links above.</noscript>
+    <footer class="viewer-footer">
+        <nav aria-label="Project links">
+            <a href="https://github.com/kershner/kershner_org/tree/master/apps/twitchstack">Code</a>
+            <a href="https://kershner.org/">kershner.org</a>
+        </nav>
+    </footer>
 </body>
 </html>

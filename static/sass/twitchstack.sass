@@ -10,6 +10,9 @@ $focus-height: 650px
   color-scheme: dark
 
 body
+  display: flex
+  flex-direction: column
+  min-height: 100vh
   margin: 0
   font: 1rem / 1.5 system-ui, sans-serif
   color: #ededed
@@ -34,6 +37,12 @@ h1
 
 .brand-mark
   color: var(--accent)
+
+#brand-home
+  display: inherit
+  gap: inherit
+  color: inherit
+  text-decoration: none
 
 button, select, input
   font: inherit
@@ -246,6 +255,13 @@ summary
 .settings-panel
   max-width: 22rem
 
+.settings-footer
+  display: flex
+  justify-content: flex-end
+  margin-top: 1rem
+  padding-top: .75rem
+  border-top: 1px solid #484b50
+
 .shortcuts-panel
   max-width: 23rem
   p
@@ -289,6 +305,47 @@ kbd
   align-items: flex-start
   padding: 1rem
 
+.viewer-footer
+  display: flex
+  justify-content: center
+  margin-top: auto
+  padding: 1rem
+  font-size: .8125rem
+  nav
+    display: flex
+    align-items: center
+    border: 1px solid #34373d
+    border-radius: 999px
+    background: #1c1e22
+  a
+    margin-block: .25rem
+    padding-inline: .65rem
+    color: #b5b5b5
+    text-decoration: none
+    & + a
+      border-inline-start: 1px solid #34373d
+    &:hover, &:focus-visible
+      color: var(--accent)
+
+#no-channels
+  box-sizing: border-box
+  max-width: 34rem
+  padding: clamp(1rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem)
+  h2
+    margin: 0
+    font-size: clamp(1.5rem, 4vw, 2.25rem)
+    line-height: 1.15
+  p
+    margin: .5rem 0 1rem
+    color: #b5b5b5
+  .empty-stack-actions
+    display: flex
+    flex-wrap: wrap
+    gap: .5rem
+
+#open-stack
+  border-color: var(--accent)
+
 .settings-controls, #streams
   display: grid
   align-items: start
@@ -328,6 +385,70 @@ kbd
 
 .stream, .settings-controls fieldset, #chat-panel
   min-width: 0
+
+.stack-panel
+  max-width: 23rem
+  #add-channels, .stack-footer
+    display: flex
+    align-items: start
+    gap: .5rem
+  textarea, input
+    min-width: 0
+    box-sizing: border-box
+    width: 100%
+    padding: .25rem .5rem
+    border: 1px solid #666
+    border-radius: .25rem
+    background: var(--primary)
+  textarea
+    font: inherit
+    resize: vertical
+  ol
+    max-height: 45dvh
+    overflow: auto
+    margin: .5rem 0 0
+    padding: 0 0 0 1.65rem
+  li
+    padding: .2rem .25rem .2rem 0
+    border-top: 1px solid #34373d
+  li::marker, #stack-message
+    color: #b5b5b5
+    font-size: .8125rem
+  .channel-row
+    display: grid
+    grid-template-columns: minmax(0, 1fr) repeat(3, 1.85rem)
+    gap: .2rem
+    align-items: center
+    span
+      overflow-wrap: anywhere
+    button
+      padding: 0
+      min-height: 1.75rem
+  .stack-footer
+    align-items: center
+    margin-top: .55rem
+    button
+      flex: none
+  #stack-message
+    margin: 0
+    &:empty
+      display: none
+  #share-url
+    margin-top: .4rem
+
+#shared-stack
+  max-width: min(30rem, 85vw)
+  max-height: 75vh
+  overflow: auto
+  color: inherit
+  background: #202328
+  border: 1px solid #595d66
+  border-radius: .5rem
+  p
+    overflow-wrap: anywhere
+
+[data-twitchstack] .player
+  min-height: 300px
 
 #streams
   grid-template-columns: repeat(auto-fit, minmax(Min(100%, #{$player-width}), 1fr))
@@ -380,6 +501,25 @@ kbd
   width: 100%
   height: $focus-height
   border: 0
+
+#viewer[data-twitchstack]
+  #chat-panel
+    flex-basis: 100%
+    max-width: none
+  #chat
+    height: clamp(16rem, 45dvh, 28rem)
+  &[data-chat-position="above"] #chat-panel
+    order: -1
+  @media (width >= 1200px)
+    &[data-chat-position="side"]
+      #streams
+        flex-basis: 0
+      #chat-panel
+        position: sticky
+        top: 4rem
+        flex: 0 0 clamp(18.75rem, 24vw, 25rem)
+      #chat
+        height: calc(100dvh - 5rem)
 
 #shortcuts th, #shortcuts td
   padding: .25rem 1rem .25rem 0

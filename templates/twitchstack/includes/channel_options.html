@@ -1,0 +1,6 @@
+<option value="{% if editable %}@focus{% else %}follow{% endif %}">Follow focus</option>
+{% if not editable %}
+{% for channel in channels %}
+<option value="{{ channel.id }}">{{ channel.name }}</option>
+{% endfor %}
+{% endif %}
