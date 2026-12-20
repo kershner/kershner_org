@@ -504,7 +504,7 @@ $footer-curves: ".4 .96 .6", ".32 .96 .52", ".48 .96 .68"
   --project-frame-color: var(--dynamic-color)
 
   display: grid
-  grid-template-rows: ($image-height - $image-overlap) 24.25rem 3.5rem
+  grid-template-rows: ($image-height - $image-overlap) 22.5rem 3.5rem
   position: relative
   z-index: 1
   min-width: 0
@@ -530,7 +530,7 @@ $footer-curves: ".4 .96 .6", ".32 .96 .52", ".48 .96 .68"
     overflow: auto
     overflow-wrap: anywhere
     box-sizing: border-box
-    padding: 1.25rem 1.25rem 3.5rem
+    padding: 1rem 1rem 3.5rem
     background: var(--portfolio-surface)
     background-image: var(--portfolio-surface-sheen)
     border: $border-width solid var(--project-frame-color)
@@ -551,8 +551,8 @@ $footer-curves: ".4 .96 .6", ".32 .96 .52", ".48 .96 .68"
 
     .project-blurb
       font-size: 1.125rem
-      line-height: 1.55
-      margin-bottom: 1rem
+      line-height: 1.45
+      margin-bottom: .75rem
 
       + .project-info
         margin-top: auto
@@ -795,6 +795,9 @@ $footer-curves: ".4 .96 .6", ".32 .96 .52", ".48 .96 .68"
       font-size: 0.6rem
       margin-right: 0.5rem
       @extend %dynamic-color-btn
+
+      &:hover, &:focus-visible
+        text-shadow: 0 1px 3px rgba(0, 0, 0, .8) !important
 
 .portfolio
   .expand-menu-btn

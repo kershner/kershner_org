@@ -195,7 +195,6 @@ function restorePage() {
     const params = new URLSearchParams(location.search);
     const theme = params.get('theme');
     applyTheme(theme === 'dark' || theme === 'light' ? theme : readTab(themeKey));
-    panel.open = readTab(panelKey) !== 'closed';
     form.reset();
     const hasSettings = fields.some(({ name }) => params.has(name));
     for (const field of fields) {
@@ -268,6 +267,12 @@ if (!CSS.supports('view-transition-group', 'storefront')) {
     const nested = controls.capture.querySelector('[value="nested"]');
     nested.disabled = true;
     nested.textContent += ' (unavailable)';
+}
+const navigation = performance.getEntriesByType('navigation')[0];
+const previousPage = new URL(document.referrer || location.origin);
+const shopPath = new URL(document.querySelector('.wordmark').href).pathname;
+if (navigation?.type === 'navigate' && previousPage.origin === location.origin && previousPage.pathname.startsWith(shopPath)) {
+    panel.open = readTab(panelKey) !== 'closed';
 }
 restorePage();
 themeToggle.hidden = false;

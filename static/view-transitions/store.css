@@ -150,6 +150,7 @@ article { max-width: 42rem; }
     header { flex-wrap: wrap; }
     .wordmark span { display: block; }
     header nav { order: 1; width: 100%; }
+    header nav a { padding-inline: clamp(.25rem, 2vw, .75rem); }
 }
 
 @media (max-width: 54rem) {
