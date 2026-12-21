@@ -106,6 +106,9 @@ portfolio.initElementColors = function() {
         '.generic-btn',
         '.expand-menu-btn',
         '.big-call-to-action',
+        '.big-name',
+        '.sticky-nav',
+        '.sticky-nav-title',
     ];
     document.querySelectorAll(selectors.join(', ')).forEach(element => {
         // Project controls inherit their project's accent instead.

@@ -161,9 +161,7 @@ function applySettings() {
     Object.assign(root.dataset, { effect, capture });
     applyPreset(controls.effect.selectedOptions[0], effect, direction === 'random' ? randomDirection : direction);
     for (const name of ['duration', 'delay']) {
-        const input = controls[name];
-        const value = Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : Number(input.defaultValue);
-        settings[name] = String(Math.min(Number(input.max), Math.max(Number(input.min), value)));
+        document.getElementById(`${name}-value`).value = `${settings[name]} ms`;
         root.style.setProperty(`--vt-${name}`, `${settings[name]}ms`);
     }
     root.style.setProperty('--vt-easing', settings.easing);
@@ -247,6 +245,9 @@ function randomizeSettings() {
     chooseDifferent(controls.duration, ['200', '250', '300', '350', '400', '450', '500', '550', '600']);
     chooseDifferent(controls.delay, ['0', '50', '100', '150']);
     saveSettings();
+    const destinations = [...shopLinks].filter(link => link.origin === location.origin && link.pathname !== location.pathname);
+    const next = destinations.find(link => link.closest('main')) || destinations[0];
+    if (next) location.assign(next.href);
 }
 
 function skipIfDisabled(event) {

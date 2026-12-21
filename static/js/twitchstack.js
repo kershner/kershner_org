@@ -13,6 +13,8 @@
     const vods = new Map();
     const autoPaused = new Set();
     const chat = $('#chat');
+    const chatPopouts = document.querySelectorAll('.popout-chat');
+    const focusButtons = '.focus-stream, .tile-focus';
     const menus = () => document.querySelectorAll('details[open]');
     function closeMenus(except) {
         menus().forEach(menu => { if (menu !== except) menu.open = false; });
@@ -35,7 +37,6 @@
     chat.addEventListener('load', () => { delete chat.dataset.loading; });
     let names = new Map(streams.map(stream => [stream.dataset.channel, stream.getAttribute('aria-label')]));
     let saveLocally = true;
-    let autoSwitching = false;
     let switchTimer;
     let switchSchedule;
 
@@ -73,7 +74,6 @@
     }
     catch (_) { /* Storage may be unavailable. */ }
     let state = normalize(saved);
-    state.muted = true; // Never restore sound or start auto-switch without a user action.
 
     const availableChannels = () => channels.filter(channel => !state.hideOffline || live.get(channel) !== false);
     const resolveChannel = value => value === followFocus ? state.focused : value;
@@ -106,7 +106,7 @@
 
     function scheduleSwitch() {
         const candidates = switchChoices();
-        const schedule = autoSwitching && candidates.length > 1 ?
+        const schedule = state.autoSwitch && candidates.length > 1 ?
             JSON.stringify([state.focused, state.interval, state.shuffle, candidates]) : null;
         // Unrelated controls and repeated player events must not postpone a switch.
         if (schedule === switchSchedule) return;
@@ -143,13 +143,15 @@
             stream.hidden = !available.includes(channel) ||
                 (state.layout === 'cinema' && !selected);
             if (!stream.hidden) visibleCount++;
-            stream.querySelector('.focus-stream').setAttribute('aria-pressed', String(selected));
+            stream.querySelectorAll(focusButtons).forEach(button => button.setAttribute('aria-pressed', selected));
         });
         container.dataset.count = visibleCount;
+        container.style.setProperty('--sidebar-rows', Math.max(1, visibleCount - 1));
         container.hidden = !available.length;
         $('#empty').hidden = !channels.length || !!available.length;
         const chatChannel = resolveChannel(state.chatChannel);
         $('#chat-panel').hidden = !state.chatOpen || !chatChannel;
+        chatPopouts.forEach(button => { button.disabled = !chatChannel; });
         if (!chatChannel) {
             chat.removeAttribute('src');
         } else if (state.chatOpen) {
@@ -175,17 +177,25 @@
             try { localStorage.setItem(storageKey, JSON.stringify(editable ? { channels, settings: state } : state)); }
             catch (_) { $('#message').textContent = 'Browser storage is unavailable; changes will last for this visit.'; }
         }
-        $('#auto-switch').checked = autoSwitching;
         scheduleSwitch();
     }
+
+    chatPopouts.forEach(button => button.addEventListener('click', () => {
+        const channel = resolveChannel(state.chatChannel);
+        if (channel) window.open(`https://www.twitch.tv/popout/${channel}/chat?darkpopout`,
+            '_blank', 'popup,width=360,height=640,noopener');
+    }));
 
     function select(channel, toggle = false) {
         if (!availableChannels().includes(channel)) return;
         const player = players.get(channel);
         const pause = toggle && channel === state.focused && player && !player.isPaused();
-        if (pause) autoSwitching = false;
+        if (pause) state.autoSwitch = false;
         state.focused = channel;
         update();
+        if (state.layout === 'row') {
+            container.querySelector('.selected')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
         autoPaused.delete(channel);
         if (pause) player.pause();
         else player?.play();
@@ -196,10 +206,10 @@
         if (choices.length) select(choices[(choices.indexOf(state.focused) + direction + choices.length) % choices.length]);
     }
 
-    function toggleAutoSwitch() {
-        autoSwitching = !autoSwitching;
+    function toggleAutoSwitch(enabled = !state.autoSwitch) {
+        state.autoSwitch = enabled;
         update();
-        if (autoSwitching && switchChoices().includes(state.focused)) players.get(state.focused)?.play();
+        if (state.autoSwitch && switchChoices().includes(state.focused)) players.get(state.focused)?.play();
     }
 
     async function fullscreen() {
@@ -215,16 +225,15 @@
     });
 
     $('#fullscreen').addEventListener('change', fullscreen);
-    $('#auto-switch').addEventListener('change', toggleAutoSwitch);
     $('#reset-settings')?.addEventListener('click', () => {
         state = normalize(null);
-        autoSwitching = false;
         update(true);
         if (document.fullscreenElement) fullscreen();
     });
     document.addEventListener('change', event => {
         const control = event.target;
         if (!control.matches('[data-setting]')) return;
+        if (control.name === 'autoSwitch') return toggleAutoSwitch(control.checked);
         state = normalize({ ...state, [control.name]: readControl(control) });
         if (control.type === 'number') control.value = state[control.name];
         update(control.name === 'audio' || control.name === 'muted');
@@ -258,12 +267,33 @@
         });
     }) : null;
 
+    function playVod(stream, video) {
+        const channel = stream.dataset.channel;
+        vods.set(channel, video);
+        // Start a fresh archive embed so Twitch leaves the previous playback session.
+        const replacement = stream.cloneNode(true);
+        replacement.querySelector('.player').replaceChildren();
+        replacement.querySelector('.social-links').open = false;
+        replacement.querySelector('.status').textContent = 'Loading VOD…';
+        const picker = replacement.querySelector('.vod-picker');
+        picker.value = video;
+        const restoreFocus = stream.contains(document.activeElement);
+        stream.replaceWith(replacement);
+        streams[streams.indexOf(stream)] = replacement;
+        players.delete(channel);
+        autoPaused.delete(channel);
+        mountPlayer(replacement);
+        update();
+        if (restoreFocus) picker.focus();
+    }
+
     function mountPlayer(stream) {
         if (mounted.has(stream)) return;
         mounted.add(stream);
         observer?.unobserve(stream);
         const channel = stream.dataset.channel;
         const archive = vods.get(channel);
+        const picker = stream.querySelector('.vod-picker');
         const status = stream.querySelector('.status');
         const symbol = stream.querySelector('.playback-symbol');
         if (!window.Twitch) { status.textContent = 'Player unavailable. Use the Twitch link or reload.'; return; }
@@ -283,26 +313,17 @@
             try {
                 const response = await fetch(`vod/${encodeURIComponent(channel)}/`);
                 if (!response.ok) throw new Error('VOD lookup failed');
-                const { video } = await response.json();
+                const { videos } = await response.json();
                 // The channel may have come online while the lookup was pending.
                 if (!stream.isConnected || live.get(channel) === true) return;
-                if (!video) {
+                if (!videos.length) {
                     status.textContent = 'Offline · No VODs available';
                     return;
                 }
-                // Start an archive embed directly. Switching a live embed and immediately
-                // calling play can leave Twitch waiting on the old playback session.
-                vods.set(channel, video);
-                const archiveStream = stream.cloneNode(true);
-                archiveStream.querySelector('.player').replaceChildren();
-                archiveStream.querySelector('.social-links').open = false;
-                archiveStream.querySelector('.status').textContent = 'Loading VOD…';
-                stream.replaceWith(archiveStream);
-                streams[streams.indexOf(stream)] = archiveStream;
-                players.delete(channel);
-                autoPaused.delete(channel);
-                mountPlayer(archiveStream);
-                update();
+                picker.replaceChildren(...videos.map(({ id, title, created_at }) =>
+                    new Option(created_at ? `${created_at.slice(0, 10)} · ${title}` : title, id)));
+                picker.hidden = false;
+                playVod(stream, videos[0].id);
             } catch (_) {
                 if (stream.isConnected && live.get(channel) !== true) status.textContent = 'VOD unavailable. Try the Twitch link in Links.';
                 vodRequested = false;
@@ -363,6 +384,7 @@
                 stream.dataset.channel = channel;
                 stream.setAttribute('aria-label', channel);
                 stream.querySelector('.focus-stream').setAttribute('aria-label', channel);
+                stream.querySelector('.tile-focus').setAttribute('aria-label', `Focus ${channel}`);
                 stream.querySelector('.channel-name').textContent = channel;
                 stream.querySelector('.social-links nav').setAttribute('aria-label', `${channel} links`);
                 stream.querySelector('.social-links a').href = `https://www.twitch.tv/${channel}`;
@@ -499,8 +521,7 @@
             }
         });
 
-        const localSettings = { ...stored?.settings, muted: true };
-        setStack(stored?.channels, localSettings);
+        setStack(stored?.channels, stored?.settings);
         const payload = new URLSearchParams(location.hash.slice(1)).get('stack');
         if (payload === null) return;
         let shared;
@@ -521,15 +542,18 @@
             history.replaceState(null, '', url);
             if (dialog.returnValue !== 'visit' && dialog.returnValue !== 'save') return;
             saveLocally = dialog.returnValue === 'save';
-            autoSwitching = false;
-            setStack(shared.channels, { ...shared.settings, muted: true });
+            setStack(shared.channels, { ...shared.settings, muted: true, autoSwitch: false });
         }, { once: true });
         dialog.showModal();
     }
 
     container.addEventListener('click', event => {
-        const button = event.target.closest('.focus-stream');
+        const button = event.target.closest(focusButtons);
         if (button) select(button.closest('.stream').dataset.channel, true);
+    });
+    container.addEventListener('change', event => {
+        const picker = event.target;
+        if (picker.matches('.vod-picker')) playVod(picker.closest('.stream'), picker.value);
     });
     if (editable) setupStack(saved);
     else streams.forEach(mountPlayer);

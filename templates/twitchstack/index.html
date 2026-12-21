@@ -8,9 +8,9 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/favicon-32x32.png?v=2">
     <link rel="icon" type="image/svg+xml" sizes="any" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/favicon.svg?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/apple-touch-icon.png?v=2">
-    <link rel="stylesheet" href="{% settings_value 'BASE_S3_URL' %}/css/twitchstack.css?v=14">
+    <link rel="stylesheet" href="{% settings_value 'BASE_S3_URL' %}/css/twitchstack.css?v=15">
     <script defer src="https://player.twitch.tv/js/embed/v1.js"></script>
-    <script defer src="{% settings_value 'BASE_S3_URL' %}/js/twitchstack.js?v=11"></script>
+    <script defer src="{% settings_value 'BASE_S3_URL' %}/js/twitchstack.js?v=13"></script>
 </head>
 <body>
     <header class="toolbar">
@@ -47,7 +47,9 @@
                                     <option value="trio">Grid</option>
                                     <option value="cinema">Cinema</option>
                                     <option value="stack">Stack</option>
-                                    <option value="strip">Main + strip</option>
+                                    <option value="strip" selected>Main + strip</option>
+                                    <option value="sidebar">Main + sidebar</option>
+                                    <option value="row">Horizontal row</option>
                                 </select>
                             </label>
                             <label><span>Fullscreen</span><input id="fullscreen" type="checkbox"></label>
@@ -58,7 +60,7 @@
                         </fieldset>
                         <fieldset>
                             <legend>Auto switch</legend>
-                            <label><span>Auto-switch streams</span><input id="auto-switch" type="checkbox"></label>
+                            <label><span>Auto-switch streams</span><input name="autoSwitch" type="checkbox" data-setting></label>
                             <label class="setting-field"><span>Seconds per stream</span><input type="number" name="interval" data-setting value="60" min="5" max="3600" list="switch-intervals"></label>
                             <label><span>Shuffle</span><input type="checkbox" name="shuffle" data-setting></label>
                         </fieldset>
@@ -73,6 +75,7 @@
                         </fieldset>
                         <fieldset>
                             <legend>Chat</legend>
+                            <button class="popout-chat" type="button">Pop out chat</button>
                             <label><span>Show chat</span><input type="checkbox" name="chatOpen" data-setting aria-controls="chat-panel"></label>
                             <label class="setting-field"><span>Channel</span>
                                 <select name="chatChannel" data-setting>
@@ -142,7 +145,7 @@
     <template id="stream-template">{% include 'twitchstack/includes/stream.html' with channel=None %}</template>
     {% endif %}
     <main id="viewer"{% if editable %} data-twitchstack{% endif %}>
-        <div id="streams" data-layout="focus">
+        <div id="streams" data-layout="strip">
             {% if not editable %}{% for channel in channels %}
             {% include 'twitchstack/includes/stream.html' %}
             {% endfor %}{% endif %}
@@ -159,6 +162,7 @@
         {% endif %}
         <p id="empty" hidden>No streams to show. Turn off “Hide offline streams” in Settings to see the channel links.</p>
         <aside id="chat-panel" aria-label="Stream chat" hidden>
+            <button class="popout-chat" type="button">Pop out chat</button>
             <iframe id="chat" title="Twitch chat"></iframe>
         </aside>
     </main>

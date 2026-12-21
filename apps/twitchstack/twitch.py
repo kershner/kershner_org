@@ -41,23 +41,23 @@ def _get(resource, params):
         return response.json()['data']
 
 
-def first_vod(channel):
-    key = f'twitchstack:vod:{channel}'
+def recent_vods(channel):
+    key = f'twitchstack:vods:v2:{channel}'
     cached = cache.get(key)
     if cached is not None:
-        return cached or None
+        return cached
     user_key = f'twitchstack:twitch_user:{channel}'
     user_id = cache.get(user_key)
     if not user_id:
         users = _get('users', {'login': channel})
         if not users:
-            cache.set(key, '', timeout=60)
-            return None
+            cache.set(key, [], timeout=60)
+            return []
         user_id = users[0]['id']
         cache.set(user_key, user_id, timeout=86400)
     videos = _get('videos', {
-        'user_id': user_id, 'type': 'archive', 'sort': 'time', 'first': 1,
+        'user_id': user_id, 'type': 'archive', 'sort': 'time', 'first': 20,
     })
-    video_id = videos[0]['id'] if videos else None
-    cache.set(key, video_id or '', timeout=300 if video_id else 60)
-    return video_id
+    recordings = [{field: video[field] for field in ('id', 'title', 'created_at')} for video in videos]
+    cache.set(key, recordings, timeout=300 if recordings else 60)
+    return recordings

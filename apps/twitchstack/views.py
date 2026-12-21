@@ -6,7 +6,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 import requests
 
-from .twitch import first_vod
+from .twitch import recent_vods
 
 
 TWITCH_ICON_BASE_URL = 'https://static-cdn.jtvnw.net/jtv_user_pictures/'
@@ -31,7 +31,7 @@ CHANNELS = [
 ]
 
 
-@cache_page(60 * 60 * 24 * 30, key_prefix='twitchstack-preset-v2')
+@cache_page(60 * 60 * 24 * 30, key_prefix='twitchstack-preset-v4')
 def twitchstack_preset(request):
     return render(request, 'twitchstack/index.html', {'channels': CHANNELS})
 
@@ -46,7 +46,7 @@ def channel_vod(request, channel, editable=False):
             channel in {item['id'] for item in CHANNELS}):
         return JsonResponse({'error': 'Unknown channel'}, status=404)
     try:
-        video_id = first_vod(channel)
+        videos = recent_vods(channel)
     except (requests.RequestException, KeyError, ValueError):
         return JsonResponse({'error': 'VOD lookup unavailable'}, status=503)
-    return JsonResponse({'video': video_id})
+    return JsonResponse({'video': videos[0]['id'] if videos else None, 'videos': videos})
