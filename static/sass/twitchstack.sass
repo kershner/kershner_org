@@ -543,11 +543,20 @@ kbd
   padding: .25rem 1rem .25rem 0
   text-align: left
 
+.player-shell
+  position: relative
+  @media (hover: hover) and (pointer: fine)
+    &:not(:hover):not(:focus-within) .stream-tools
+      opacity: 0
+      pointer-events: none
+
 .stream-tools
+  position: absolute
+  z-index: 1
+  inset: .25rem .25rem auto
   display: flex
+  justify-content: flex-end
   gap: .375rem
-  &:has(.vod-picker:not([hidden]))
-    padding: .25rem
   .vod-picker
     min-width: 0
     max-width: 100%
@@ -556,11 +565,6 @@ kbd
   display: none
 
 .compact
-  .stream-tools
-    position: absolute
-    z-index: 1
-    inset: .25rem .25rem auto
-    justify-content: flex-end
   .tile-focus
     display: block
     &[aria-pressed="true"]

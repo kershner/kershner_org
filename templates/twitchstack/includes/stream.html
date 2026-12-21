@@ -20,9 +20,11 @@
             </nav>
         </details>
     </div>
-    <div class="stream-tools">
-        <button class="tile-focus" type="button" aria-label="Focus {{ channel.name }}" aria-pressed="false">Focus</button>
-        <select class="vod-picker" aria-label="Choose a recording" hidden></select>
+    <div class="player-shell">
+        <div class="stream-tools">
+            <button class="tile-focus" type="button" aria-label="Focus {{ channel.name }}" aria-pressed="false">Focus</button>
+            <select class="vod-picker" aria-label="Choose a recording" hidden></select>
+        </div>
+        <div class="player" id="player-{{ channel.id }}"></div>
     </div>
-    <div class="player" id="player-{{ channel.id }}"></div>
 </section>
