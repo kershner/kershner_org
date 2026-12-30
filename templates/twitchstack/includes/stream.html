@@ -10,7 +10,7 @@
         <div class="stream-panel">
             <button class="focus-stream" type="button" aria-pressed="false" title="Make this the main stream">Focus stream</button>
             <select class="vod-picker" aria-label="Choose a recording" title="Play a past broadcast" hidden></select>
-            <a class="stream-chat" href="https://www.twitch.tv/popout/{{ channel.id }}/chat?darkpopout" target="_blank" rel="noopener" aria-label="Chat (opens in a new tab)" title="Open chat in a new tab">Chat <span aria-hidden="true">&#8599;</span></a>
+            <a class="stream-chat" href="https://www.twitch.tv/popout/{{ channel.id }}/chat?darkpopout" target="_blank" rel="noopener" aria-label="Chat (opens in a separate window)" title="Pop out Twitch chat">Chat <span aria-hidden="true">&#8599;</span></a>
             <a class="stream-twitch" href="https://www.twitch.tv/{{ channel.id }}" target="_blank" rel="noopener" title="Open the channel on Twitch">Twitch channel</a>
             {% for label, url in channel.links %}
             <a href="{{ url }}" target="_blank" rel="noopener" title="Open {{ label }} in a new tab">{{ label }}</a>

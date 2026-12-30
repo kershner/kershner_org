@@ -478,7 +478,11 @@
 
     container.addEventListener('click', event => {
         const button = event.target.closest('.focus-stream');
-        if (button) select(button.closest('.stream').dataset.channel);
+        if (button) return select(button.closest('.stream').dataset.channel);
+        const chat = event.target.closest('.stream-chat');
+        if (!chat || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.open(chat.href, '_blank', 'popup,width=360,height=640,noopener');
     });
     container.addEventListener('change', event => {
         const picker = event.target;
