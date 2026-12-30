@@ -112,9 +112,11 @@ class BlueskyVideoTagTests(SimpleTestCase):
         data = client.com.atproto.repo.create_record.call_args.kwargs["data"]
         record = data["record"]
         self.assertEqual(record["langs"], ["en"])
-        self.assertEqual(len(record["facets"]), 6)
+        self.assertIn("\n\n🔴 twitch.tv/daggerwalk\n\n", record["text"])
+        self.assertEqual(len(record["facets"]), 7)
+        tag_facets = record["facets"][:-1]
         self.assertEqual(
-            [facet["features"][0]["tag"] for facet in record["facets"]],
+            [facet["features"][0]["tag"] for facet in tag_facets],
             [
                 "daggerfall",
                 "elderscrolls",
@@ -125,11 +127,20 @@ class BlueskyVideoTagTests(SimpleTestCase):
             ],
         )
         encoded_text = record["text"].encode("utf-8")
-        for facet in record["facets"]:
+        for facet in tag_facets:
             start = facet["index"]["byteStart"]
             end = facet["index"]["byteEnd"]
             tag = facet["features"][0]["tag"]
             self.assertEqual(encoded_text[start:end].decode("utf-8"), f"#{tag}")
+
+        link = record["facets"][-1]
+        self.assertEqual(link["features"], [{
+            "$type": "app.bsky.richtext.facet#link",
+            "uri": "https://twitch.tv/daggerwalk",
+        }])
+        start = link["index"]["byteStart"]
+        end = link["index"]["byteEnd"]
+        self.assertEqual(encoded_text[start:end], b"twitch.tv/daggerwalk")
 
     def test_weekly_audit_promotes_discovered_tags_and_updates_cache(self):
         from apps.daggerwalk import bluesky_tags

@@ -401,13 +401,22 @@ def generate_bluesky_caption(log_data, stats_data):
     return text
 
 
+TWITCH_POST_LINK = "twitch.tv/daggerwalk"
+TWITCH_POST_URL = f"https://{TWITCH_POST_LINK}"
+
+
 def post_video_to_bluesky(caption, video_blob, client: Client):
     logger.info("Preparing Bluesky post")
 
     tags = select_bluesky_video_tags()
     hashtags_text = " ".join([f"#{tag}" for tag in tags])
 
-    text = f"{caption}\n\n{hashtags_text}"
+    footer = f"\n\n🔴 {TWITCH_POST_LINK}\n\n{hashtags_text}"
+    caption = caption.rstrip()
+    caption_limit = 300 - len(footer)
+    if len(caption) > caption_limit:
+        caption = caption[:caption_limit - 1].rstrip() + "…"
+    text = caption + footer
 
     facets = []
     for tag in tags:
@@ -425,6 +434,18 @@ def post_video_to_bluesky(caption, video_blob, client: Client):
                     "tag": tag
                 }]
             })
+
+    link_start = len(f"{caption}\n\n🔴 ".encode("utf-8"))
+    facets.append({
+        "index": {
+            "byteStart": link_start,
+            "byteEnd": link_start + len(TWITCH_POST_LINK.encode("utf-8")),
+        },
+        "features": [{
+            "$type": "app.bsky.richtext.facet#link",
+            "uri": TWITCH_POST_URL,
+        }],
+    })
 
     try:
         logger.info("Attempting to post with app.bsky.embed.video format")
@@ -516,7 +537,7 @@ def post_to_bluesky():
             try:
                 threads_id, permalink = threads.post_video(
                     get_bluesky_blob_url(client, video_blob),
-                    caption,
+                    f"{caption.rstrip()}\n\n🔴 {TWITCH_POST_URL}",
                 )
                 logger.info("Posted to Threads: %s", permalink)
                 try:
