@@ -382,13 +382,6 @@
             update();
         }
 
-        $('#brand-home').addEventListener('click', event => {
-            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            history.replaceState(null, '', event.currentTarget.href);
-            setStack([]);
-            window.scrollTo(0, 0);
-        });
         $('#open-stack').addEventListener('click', () => {
             $('#stack').open = true;
             input.focus();
