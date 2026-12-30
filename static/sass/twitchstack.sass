@@ -334,11 +334,12 @@ kbd
 
 #streams
   gap: 0
-  grid-template-columns: repeat(auto-fit, minmax(Min(100%, #{$player-width}), 1fr))
+  grid-template-columns: minmax(0, 1fr)
   flex: 1 1 $wide-width
   min-width: Min(100%, #{$player-width})
-  &[data-layout="focus"], &[data-layout="stack"], &[data-layout="cinema"]
-    grid-template-columns: minmax(0, 1fr)
+  @media (min-width: 2 * $player-width)
+    &[data-layout="trio"]:not([data-count="1"])
+      grid-template-columns: repeat(2, minmax(0, 1fr))
   &[data-layout="focus"], &[data-layout="strip"]
     .selected
       grid-row: 1
@@ -374,7 +375,7 @@ kbd
         grid-row: 1 / span var(--sidebar-rows)
         position: sticky
         top: 4rem
-  &[data-layout="sidebar"], &[data-layout="focus"][data-count="1"]
+  &[data-layout="focus"][data-count="1"]
     grid-template-columns: minmax(0, 1fr)
 
 .player

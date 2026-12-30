@@ -8,9 +8,9 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/favicon-32x32.png?v=2">
     <link rel="icon" type="image/svg+xml" sizes="any" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/favicon.svg?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/apple-touch-icon.png?v=2">
-    <link rel="stylesheet" href="{% settings_value 'BASE_S3_URL' %}/css/twitchstack.css?v=31">
+    <link rel="stylesheet" href="{% settings_value 'BASE_S3_URL' %}/css/twitchstack.css?v=32">
     <script defer src="https://player.twitch.tv/js/embed/v1.js"></script>
-    <script defer src="{% settings_value 'BASE_S3_URL' %}/js/twitchstack.js?v=23"></script>
+    <script defer src="{% settings_value 'BASE_S3_URL' %}/js/twitchstack.js?v=24"></script>
 </head>
 <body>
     <header class="toolbar">
@@ -44,7 +44,7 @@
                             <label class="setting-field" title="Arrange streams"><span>Layout</span>
                                 <select name="layout" data-setting>
                                     <option value="focus" title="Enlarge the focused stream">Focus</option>
-                                    <option value="trio" title="Arrange equal tiles">Grid</option>
+                                    <option value="trio" title="Two columns on wide screens">Grid</option>
                                     <option value="cinema" title="Show only the focused stream">Cinema</option>
                                     <option value="stack" title="Stack streams vertically">Stack</option>
                                     <option value="strip" title="Put other streams below">Main + strip</option>

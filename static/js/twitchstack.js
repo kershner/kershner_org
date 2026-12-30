@@ -46,13 +46,16 @@
     let switchTimer;
     let switchSchedule;
 
-    function readControl(control) {
-        if (control.type === 'checkbox') return control.checked;
-        if (control.type === 'number') return control.valueAsNumber;
+    function readControl(control, useDefault = false) {
+        if (control.type === 'checkbox') return useDefault ? control.defaultChecked : control.checked;
+        if (control.type === 'number') return useDefault ? Number(control.defaultValue) : control.valueAsNumber;
+        if (useDefault && control.tagName === 'SELECT') {
+            return ([...control.options].find(option => option.defaultSelected) || control.options[0]).value;
+        }
         return control.value;
     }
 
-    const defaults = Object.fromEntries(controls.map(control => [control.name, readControl(control)]));
+    const defaults = Object.fromEntries(controls.map(control => [control.name, readControl(control, true)]));
     function normalize(input) {
         const values = { ...defaults, focused: channels[0] };
         if (!input || typeof input !== 'object') return values;
