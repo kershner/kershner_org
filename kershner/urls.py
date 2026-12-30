@@ -14,7 +14,7 @@ from django.urls import include, path
 from django.views.generic import TemplateView
 from . import views as kersh_views
 from apps.bacon.views import bacon
-from apps.twitchstack.views import channel_vod, twitchstack, twitchstack_preset
+from apps.twitchstack.views import channel_avatar, channel_vod, twitchstack, twitchstack_preset
 from django.contrib import admin
 
 handler404 = 'kershner.views.custom_error_view_404'
@@ -63,6 +63,7 @@ urlpatterns = [
     path('walk/', twitchstack_preset, name='twitchstack-preset'),
     path('walk/vod/<slug:channel>/', channel_vod, name='twitchstack-preset-vod'),
     path('twitchstack/', twitchstack, name='twitchstack'),
+    path('twitchstack/avatar/<slug:channel>/', channel_avatar, name='twitchstack-avatar'),
     path('twitchstack/vod/<slug:channel>/', channel_vod, {'editable': True}, name='twitchstack-vod'),
 
     # Pi stuff

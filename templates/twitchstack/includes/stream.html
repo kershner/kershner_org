@@ -1,30 +1,21 @@
 <section class="stream" data-channel="{{ channel.id }}" aria-label="{{ channel.name }}">
-    <div class="stream-heading">
-        <button class="focus-stream" type="button" aria-label="{{ channel.name }}" aria-pressed="{{ forloop.first|yesno:"true,false" }}" title="Focus this stream; click again to play or pause">
-            <span class="channel-icon" aria-hidden="true">
-                {% if channel.icon %}<img src="{{ channel.icon }}" alt="" width="44" height="44" decoding="async">{% endif %}
-                <span class="playback-symbol">&#9654;</span>
-            </span>
+    <details class="stream-tools">
+        <summary title="Stream controls">
+            <img class="channel-icon" {% if channel.icon %}src="{{ channel.icon }}"{% endif %} loading="lazy" alt="" width="32" height="32">
             <span class="stream-info">
                 <span class="channel-name">{{ channel.name }}</span>
-                <span class="status" role="status">Loading player...</span>
+                <span class="status" role="status">Loading player…</span>
             </span>
-        </button>
-        <details class="social-links">
-            <summary>Links</summary>
-            <nav aria-label="{{ channel.name }} links">
-                <a href="https://www.twitch.tv/{{ channel.id }}" target="_blank" rel="noopener">Twitch</a>
-                {% for label, url in channel.links %}
-                <a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a>
-                {% endfor %}
-            </nav>
-        </details>
-    </div>
-    <div class="player-shell">
-        <div class="stream-tools">
-            <button class="tile-focus" type="button" aria-label="Focus {{ channel.name }}" aria-pressed="false">Focus</button>
-            <select class="vod-picker" aria-label="Choose a recording" hidden></select>
+        </summary>
+        <div class="stream-panel">
+            <button class="focus-stream" type="button" aria-pressed="false" title="Make this the main stream">Focus stream</button>
+            <select class="vod-picker" aria-label="Choose a recording" title="Play a past broadcast" hidden></select>
+            <a class="stream-chat" href="https://www.twitch.tv/popout/{{ channel.id }}/chat?darkpopout" target="_blank" rel="noopener" aria-label="Chat (opens in a new tab)" title="Open chat in a new tab">Chat <span aria-hidden="true">&#8599;</span></a>
+            <a class="stream-twitch" href="https://www.twitch.tv/{{ channel.id }}" target="_blank" rel="noopener" title="Open the channel on Twitch">Twitch channel</a>
+            {% for label, url in channel.links %}
+            <a href="{{ url }}" target="_blank" rel="noopener" title="Open {{ label }} in a new tab">{{ label }}</a>
+            {% endfor %}
         </div>
-        <div class="player" id="player-{{ channel.id }}"></div>
-    </div>
+    </details>
+    <div class="player" id="player-{{ channel.id }}"></div>
 </section>

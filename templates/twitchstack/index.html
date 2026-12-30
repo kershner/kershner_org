@@ -8,9 +8,9 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/favicon-32x32.png?v=2">
     <link rel="icon" type="image/svg+xml" sizes="any" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/favicon.svg?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="{% settings_value 'BASE_S3_URL' %}/img/twitchstack/apple-touch-icon.png?v=2">
-    <link rel="stylesheet" href="{% settings_value 'BASE_S3_URL' %}/css/twitchstack.css?v=16">
+    <link rel="stylesheet" href="{% settings_value 'BASE_S3_URL' %}/css/twitchstack.css?v=30">
     <script defer src="https://player.twitch.tv/js/embed/v1.js"></script>
-    <script defer src="{% settings_value 'BASE_S3_URL' %}/js/twitchstack.js?v=13"></script>
+    <script defer src="{% settings_value 'BASE_S3_URL' %}/js/twitchstack.js?v=20"></script>
 </head>
 <body>
     <header class="toolbar">
@@ -36,93 +36,60 @@
             </details>
             {% endif %}
             <details id="settings" class="toolbar-menu">
-                <summary>Settings</summary>
+                <summary title="Viewer settings">Settings</summary>
                 <div class="toolbar-panel settings-panel">
                     <div class="settings-controls">
                         <fieldset>
                             <legend>Viewing</legend>
-                            <label class="setting-field"><span>Layout</span>
+                            <label class="setting-field" title="Arrange streams"><span>Layout</span>
                                 <select name="layout" data-setting>
-                                    <option value="focus">Focus</option>
-                                    <option value="trio">Grid</option>
-                                    <option value="cinema">Cinema</option>
-                                    <option value="stack">Stack</option>
-                                    <option value="strip" selected>Main + strip</option>
-                                    <option value="sidebar">Main + sidebar</option>
-                                    <option value="row">Horizontal row</option>
+                                    <option value="focus" title="Enlarge the focused stream">Focus</option>
+                                    <option value="trio" title="Arrange equal tiles">Grid</option>
+                                    <option value="cinema" title="Show only the focused stream">Cinema</option>
+                                    <option value="stack" title="Stack streams vertically">Stack</option>
+                                    <option value="strip" title="Put other streams below">Main + strip</option>
+                                    <option value="sidebar" title="Put other streams beside the main stream">Main + sidebar</option>
+                                    <option value="row" title="Scroll streams sideways">Horizontal row</option>
                                 </select>
                             </label>
-                            <label><span>Fullscreen</span><input id="fullscreen" type="checkbox"></label>
-                            <label><span>Hide offline streams</span><input type="checkbox" name="hideOffline" data-setting></label>
-                            <label><span>Play background streams</span><input type="checkbox" name="background" data-setting checked></label>
-                            <label><span>Hide stream headers</span><input type="checkbox" name="compact" data-setting></label>
-                            <label><span>Edgeless</span><input type="checkbox" name="edgeless" data-setting></label>
+                            <label title="Fill the screen"><span>Fullscreen</span><input id="fullscreen" type="checkbox"></label>
+                            <label title="Hide offline channels"><span>Hide offline streams</span><input type="checkbox" name="hideOffline" data-setting></label>
                         </fieldset>
                         <fieldset>
                             <legend>Auto switch</legend>
-                            <label><span>Auto-switch streams</span><input name="autoSwitch" type="checkbox" data-setting></label>
-                            <label class="setting-field"><span>Seconds per stream</span><input type="number" name="interval" data-setting value="60" min="5" max="3600" list="switch-intervals"></label>
-                            <label><span>Shuffle</span><input type="checkbox" name="shuffle" data-setting></label>
-                        </fieldset>
-                        <fieldset>
-                            <legend>Audio</legend>
-                            <label><span>Mute all streams</span><input type="checkbox" name="muted" data-setting checked></label>
-                            <label class="setting-field"><span>Source</span>
-                                <select name="audio" data-setting>
-                                    {% include 'twitchstack/includes/channel_options.html' %}
-                                </select>
-                            </label>
-                        </fieldset>
-                        <fieldset>
-                            <legend>Chat</legend>
-                            <button class="popout-chat" type="button">Pop out chat</button>
-                            <label><span>Show chat</span><input type="checkbox" name="chatOpen" data-setting aria-controls="chat-panel"></label>
-                            <label class="setting-field"><span>Channel</span>
-                                <select name="chatChannel" data-setting>
-                                    {% include 'twitchstack/includes/channel_options.html' %}
-                                </select>
-                            </label>
-                            <label class="setting-field"><span>Placement</span>
-                                <select name="chatPosition" data-setting>
-                                    <option value="side">Right side{% if editable %} on wide screens{% endif %}</option>
-                                    {% if editable %}<option value="above">Above players</option>{% endif %}
-                                    <option value="below"{% if editable %} selected{% endif %}>Below players</option>
-                                </select>
-                            </label>
+                            <label title="Rotate stream focus"><span>Auto-switch streams</span><input name="autoSwitch" type="checkbox" data-setting></label>
+                            <label class="setting-field" title="Time before switching"><span>Seconds per stream</span><input type="number" name="interval" data-setting value="60" min="5" max="3600" list="switch-intervals"></label>
+                            <label title="Switch in random order"><span>Shuffle</span><input type="checkbox" name="shuffle" data-setting></label>
                         </fieldset>
                     </div>
                     <datalist id="switch-intervals">
-                        <option value="30">30 seconds</option>
-                        <option value="60">1 minute</option>
-                        <option value="300">5 minutes</option>
+                        <option value="30" title="Switch every 30 seconds">30 seconds</option>
+                        <option value="60" title="Switch every minute">1 minute</option>
+                        <option value="300" title="Switch every 5 minutes">5 minutes</option>
                     </datalist>
                     <div class="settings-footer">
-                        <button id="reset-settings" type="button" aria-label="Reset settings">Reset</button>
+                        <button id="reset-settings" type="button" aria-label="Reset settings" title="Restore default settings">Reset</button>
                     </div>
                     <p id="message" role="status"></p>
-                </div>
-            </details>
-            <details id="shortcuts" class="toolbar-menu">
-                <summary>Shortcuts</summary>
-                <div class="toolbar-panel shortcuts-panel">
-                    <p>Use left/right to switch streams, including after clicking a stream name. Click outside a player or chat first; embedded Twitch players and chat handle their own keys.</p>
-                    <table>
-                        <thead>
-                            <tr><th scope="col">Key</th><th scope="col">Action</th></tr>
-                        </thead>
-                        <tbody>
-                            {% if editable %}<tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Focus stream by position</td></tr>{% else %}
-                            {% for channel in channels %}
-                            <tr><td><kbd>{{ forloop.counter }}</kbd></td><td>Focus {{ channel.name }}</td></tr>
-                            {% endfor %}
-                            {% endif %}
-                            <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Focus previous / next stream</td></tr>
-                            <tr><td><kbd>C</kbd></td><td>Show / hide chat</td></tr>
-                            <tr><td><kbd>M</kbd></td><td>Mute all streams</td></tr>
-                            <tr><td><kbd>T</kbd></td><td>Start / pause auto switch</td></tr>
-                            <tr><td><kbd>F</kbd></td><td>Toggle page fullscreen</td></tr>
-                        </tbody>
-                    </table>
+                    <section id="shortcuts" aria-labelledby="shortcuts-title">
+                        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+                        <p>Click outside the Twitch player to use page shortcuts.</p>
+                        <table>
+                            <thead>
+                                <tr><th scope="col">Key</th><th scope="col">Action</th></tr>
+                            </thead>
+                            <tbody>
+                                {% if editable %}<tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Focus stream by position</td></tr>{% else %}
+                                {% for channel in channels %}
+                                <tr><td><kbd>{{ forloop.counter }}</kbd></td><td>Focus {{ channel.name }}</td></tr>
+                                {% endfor %}
+                                {% endif %}
+                                <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Focus previous / next stream</td></tr>
+                                <tr><td><kbd>T</kbd></td><td>Start / pause auto switch</td></tr>
+                                <tr><td><kbd>F</kbd></td><td>Toggle page fullscreen</td></tr>
+                            </tbody>
+                        </table>
+                    </section>
                 </div>
             </details>
         </nav>
@@ -161,10 +128,6 @@
         </section>
         {% endif %}
         <p id="empty" hidden>No streams to show. Turn off “Hide offline streams” in Settings to see the channel links.</p>
-        <aside id="chat-panel" aria-label="Stream chat" hidden>
-            <button class="popout-chat" type="button">Pop out chat</button>
-            <iframe id="chat" title="Twitch chat"></iframe>
-        </aside>
     </main>
     <noscript>Enable JavaScript to watch here, or use the Twitch links above.</noscript>
     <footer class="viewer-footer">
