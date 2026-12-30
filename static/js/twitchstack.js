@@ -17,7 +17,7 @@
         if (event.target.matches('details[open]')) closeMenus(event.target);
     }, true);
     container.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse' && event.target.matches('.stream-tools > summary')) {
+        if (event.pointerType === 'mouse' && event.target.matches('.stream-tools > summary') && !$('.toolbar-menu[open]')) {
             event.target.parentElement.open = true;
         }
     }, true);
